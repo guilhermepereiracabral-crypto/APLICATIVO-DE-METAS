@@ -563,6 +563,69 @@
       flex-shrink: 0;
     }
 
+    /* Prévia dos Avatares Selecionados */
+    .preview-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 6px;
+      scrollbar-width: none;
+    }
+
+    .preview-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preview-chip {
+      flex-shrink: 0;
+      width: 68px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .preview-chip.active {
+      border-color: var(--purple-bright);
+      background: rgba(139, 92, 246, 0.22);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.35);
+    }
+
+    .preview-chip-img-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0E0C16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-chip-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-chip-name {
+      font-size: 9px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
     /* Grade de Avatares */
     .avatar-grid {
       display: grid;
@@ -610,6 +673,23 @@
       z-index: 2;
     }
 
+    .avatar-trash-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
     .avatar-trash-btn:hover {
       background: rgba(239, 68, 68, 0.28);
       color: #fff;
@@ -632,6 +712,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .avatar-btn-mini {
@@ -842,7 +923,7 @@
 
   <!-- Barra utilitária externa -->
   <div class="top-utility">
-    <span class="brand-tag">VÉRTICE • PROTÓTIPO iOS</span>
+    <span class="brand-tag">VÉRTICE • PROTÓTIPO iOS v12</span>
     <button type="button" class="reset-btn" onclick="openResetModal()">Resetar App</button>
   </div>
 
@@ -853,6 +934,7 @@
       <div class="dynamic-island"></div>
       <span>5G • 100%</span>
     </div>
+
     <!-- Navegação superior interna (9 telas) -->
     <nav class="frame-nav" aria-label="Navegação do protótipo">
       <button type="button" class="nav-pill" data-nav="splash" onclick="navigateTo('splash')">Início</button>
@@ -893,7 +975,7 @@
     <div id="reset-modal" class="modal-backdrop">
       <div class="modal-box" style="border-color:rgba(239,68,68,0.65);">
         <h3 style="font-size:16px;font-weight:800;margin-bottom:8px;">Resetar aplicativo?</h3>
-        <p class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;">Isso apagará seus dados salvos no navegador (metas, XP, streak, avatares e armas personalizadas) e voltará para a tela inicial.</p>
+        <p class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;">Isso apagará seus dados salvos no navegador (metas, XP, streak, avatares e armas personalizadas) e voltará ao estado inicial.</p>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn-secondary" style="flex:1;" onclick="closeResetModal()">Cancelar</button>
           <button type="button" class="btn-danger" style="flex:1;padding:11px;font-size:13px;" onclick="confirmResetApp()">Resetar</button>
@@ -991,23 +1073,11 @@
 
   <script>
     const STORAGE_KEY = 'vertice_app_state_v12';
-    const BASE_DATE = new Date(2026, 11, 17); // 17 de dez. de 2026
+    const BASE_DATE = new Date(2026, 11, 17);
 
     const FOCUS_OPTIONS = ['Saúde e Corpo', 'Foco e Estudos', 'Disciplina Total', 'Energia e Sono'];
     const OBSTACLE_OPTIONS = ['Falta de constância', 'Procrastinação', 'Distrações no celular', 'Falta de planejamento'];
     const DURATION_PRESETS = [7, 21, 30, 66, 90, 365];
-
-    const REMOVED_DEFAULT_AVATAR_IDS = [
-      'red_tough_armor', 'dual_sword_wielder', 'fire_warrior', 'green_mage',
-      'strong_soldier', 'dark_bandit', 'old_magician', 'armored_soldier'
-    ];
-    const REMOVED_DEFAULT_AVATAR_NAMES = [
-      'red tough armor', 'dual sword wielder', 'fire warrior', 'green mage outfit 1',
-      'strong soldier', 'dark bandit', 'old magician', 'armored soldier'
-    ];
-
-    const REMOVED_DEFAULT_WEAPON_IDS = ['axe', 'fire_sword', 'arcane_staff'];
-    const REMOVED_DEFAULT_WEAPON_NAMES = ['machado pesado', 'espada de fogo', 'cajado arcano'];
 
     const ARMORS = [
       { id: 'none', name: 'Sem Armadura', rarity: 'Comum', color: '#3F3F46', stats: {}, desc: 'Visual básico de treino.' },
@@ -1021,22 +1091,12 @@
     const HERO_CLASSES = ['Todas', 'Aventureiro', 'Cavaleiro', 'Mago', 'Paladino', 'Arqueiro'];
 
     const PRESET_AVATARS = [
-      { id: 'preset_aventureiro', name: 'Aventureiro', role: 'Aventureiro', weapon: 'Espada Curta', rarity: 'Comum', unlockLevel: 1, color: '#94A3B8', isPreset: true },
-      { id: 'preset_exploradora', name: 'Exploradora', role: 'Exploradora', weapon: 'Adaga e Mapa', rarity: 'Comum', unlockLevel: 1, color: '#CBD5E1', isPreset: true },
-      { id: 'preset_guerreiro', name: 'Guerreiro de Aço', role: 'Guerreiro', weapon: 'Espada Longa', rarity: 'Raro', unlockLevel: 5, color: '#38BDF8', isPreset: true },
-      { id: 'preset_arqueira', name: 'Arqueira Ágil', role: 'Arqueira', weapon: 'Arco Composto', rarity: 'Raro', unlockLevel: 5, color: '#0EA5E9', isPreset: true },
-      { id: 'preset_paladino', name: 'Paladino da Luz', role: 'Paladino', weapon: 'Martelo Sagrado', rarity: 'Épico', unlockLevel: 15, color: '#A855F7', isPreset: true },
-      { id: 'preset_mago', name: 'Mago Arcano', role: 'Mago', weapon: 'Cajado Rúnico', rarity: 'Épico', unlockLevel: 15, color: '#9333EA', isPreset: true },
-      { id: 'preset_cavaleiro_vertice', name: 'Cavaleiro do Vértice', role: 'Cavaleiro', weapon: 'Lâmina Astral', rarity: 'Lendário', unlockLevel: 30, color: '#F59E0B', isPreset: true },
-      { id: 'preset_sombra', name: 'Sombra Mística', role: 'Assassino', weapon: 'Lâminas Gêmeas', rarity: 'Lendário', unlockLevel: 30, color: '#D97706', isPreset: true },
-      { id: 'preset_celestial', name: 'Guardião Celestial', role: 'Guardião', weapon: 'Lança Solar', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', isPreset: true },
-      { id: 'preset_soberano', name: 'Soberano da Constância', role: 'Soberano', weapon: 'Cetro do Vértice', rarity: 'Mítica', unlockLevel: 50, color: '#E11D48', isPreset: true },
       { id: 'preset_titus', name: 'Titus', role: 'Cavaleiro', weapon: 'Espada Dracônica', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', img: 'TITUS.jpeg', isPreset: true },
-      { id: 'preset_abret', name: 'Solarius', role: 'Mago', weapon: 'Cajado Sagrado', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', img: 'SOLARIUS.jpeg', isPreset: true },
-      { id: 'preset_Ziks', name: 'Ziks', role: 'Mago', weapon: 'Cajado Sagrado', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', img: 'ZIKS.jpeg', isPreset: true },
-      { id: 'preset_Seraphina', name: 'Seraphina', role: 'Mago', weapon: 'Cajado Sagrado', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', img: 'SERAPHINA.jpeg', isPreset: true },
-      { id: 'preset_Tremor', name: 'Tremor', role: 'Cavaleiro', weapon: 'Espada Dracônica', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', img: 'TREMOR.jpeg', isPreset: true },
-      { id: 'preset_Siegfried', name: 'Siegfried', role: 'Cavaleiro', weapon: 'Espada Dracônica', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', img: 'SIEGFRIED.jpeg', isPreset: true }
+      { id: 'preset_abret', name: 'Solarius', role: 'Mago', weapon: 'Cajado Sagrado', rarity: 'Mítica', unlockLevel: 50, color: '#F59E0B', img: 'SOLARIUS.jpeg', isPreset: true },
+      { id: 'preset_Ziks', name: 'Ziks', role: 'Mago', weapon: 'Cajado Sagrado', rarity: 'Mítica', unlockLevel: 50, color: '#7C3AED', img: 'ZIKS.jpeg', isPreset: true },
+      { id: 'preset_Seraphina', name: 'Seraphina', role: 'Mago', weapon: 'Cajado Sagrado', rarity: 'Mítica', unlockLevel: 50, color: '#EC4899', img: 'SERAPHINA.jpeg', isPreset: true },
+      { id: 'preset_Tremor', name: 'Tremor', role: 'Cavaleiro', weapon: 'Espada Dracônica', rarity: 'Mítica', unlockLevel: 50, color: '#9333EA', img: 'TREMOR.jpeg', isPreset: true },
+      { id: 'preset_Siegfried', name: 'Siegfried', role: 'Cavaleiro', weapon: 'Espada Dracônica', rarity: 'Mítica', unlockLevel: 50, color: '#DC2626', img: 'SIEGFRIED.jpeg', isPreset: true }
     ];
 
     let pendingAvatarDataUrl = null;
@@ -1049,7 +1109,7 @@
 
     function createDefaultState() {
       return {
-        currentScreen: 'splash',
+        currentScreen: 'avatar',
         name: 'Desafiante',
         focus: 'Saúde e Corpo',
         obstacle: 'Falta de constância',
@@ -1057,10 +1117,11 @@
         currentDay: 1,
         streak: 0,
         totalXp: 0,
+        previewUnlockAll: true,
         radarMode: 'end',
         reminderEnabled: true,
         reminderTime: '09:00',
-        selectedAvatarId: null,
+        selectedAvatarId: 'preset_titus',
         equippedArmorId: 'steel',
         equippedWeaponId: 'none',
         heroTab: 'armas',
@@ -1079,6 +1140,26 @@
 
     let state = createDefaultState();
 
+    // Gera SVG data URI de fallback elegante quando o arquivo local .jpeg não carrega na prévia
+    function makeFallbackSvgDataUri(name, color) {
+      const safeName = String(name || 'AV').trim();
+      const initials = safeName.slice(0, 2).toUpperCase();
+      const bg = color || '#8B5CF6';
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+        '<defs>' +
+        '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="' + bg + '"/>' +
+        '<stop offset="100%" stop-color="#18181B"/>' +
+        '</linearGradient>' +
+        '</defs>' +
+        '<rect width="120" height="120" rx="24" fill="url(#g)"/>' +
+        '<circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3"/>' +
+        '<text x="60" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-size="38" font-weight="900" fill="#FFFFFF">' + initials + '</text>' +
+        '</svg>';
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1090,25 +1171,8 @@
           if (!Array.isArray(state.customAvatars)) state.customAvatars = [];
           if (!Array.isArray(state.customWeapons)) state.customWeapons = [];
           if (!Array.isArray(state.history)) state.history = [];
-          // Filtra antigos avatares padrão
-          const combined = state.customAvatars.concat(Array.isArray(state.avatars) ? state.avatars : []);
-          const seenAv = {};
-          state.customAvatars = combined.filter(function(a) {
-            if (!a || !a.id || seenAv[a.id]) return false;
-            const idLow = String(a.id).toLowerCase();
-            const nameLow = String(a.name || '').trim().toLowerCase();
-            if (REMOVED_DEFAULT_AVATAR_IDS.indexOf(idLow) !== -1) return false;
-            if (REMOVED_DEFAULT_AVATAR_NAMES.indexOf(nameLow) !== -1) return false;
-            seenAv[a.id] = true;
-            return true;
-          });
-          state.avatars = state.customAvatars;
-
-          if (!state.customAvatars.some(function(a) { return a.id === state.selectedAvatarId; })) {
-            state.selectedAvatarId = state.customAvatars.length > 0 ? state.customAvatars[0].id : null;
-          }
           if (!state.selectedAvatarId || !getAllChars().some(function(a) { return a.id === state.selectedAvatarId; })) {
-            state.selectedAvatarId = PRESET_AVATARS[0].id;
+            state.selectedAvatarId = 'preset_titus';
           }
         }
       } catch (e) {
@@ -1121,7 +1185,6 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         return true;
       } catch (e) {
-        showToast('Erro ao salvar: espaço do navegador cheio.');
         return false;
       }
     }
@@ -1247,7 +1310,6 @@
       };
     }
 
-    // Sistema de Level 1 a 100 baseado no XP total
     function getLevelInfo(xp) {
       let remaining = Math.max(0, Number(xp) || 0);
       let level = 1;
@@ -1280,46 +1342,11 @@
     function renderAvatarContent(char, size) {
       const src = char ? (char.imageDataUrl || char.img) : null;
       if (src) {
-        return '<img src="' + src + '" alt="' + escapeHtml(char.name) + '" />';
+        const fallback = makeFallbackSvgDataUri(char.name, char.color);
+        return '<img src="' + src + '" alt="' + escapeHtml(char.name) + '" onerror="this.onerror=null;this.src=\'' + fallback + '\';" />';
       }
       if (char && char.isPreset) {
         const s = size ? Math.round(size * 0.72) : 40;
-        if (char.id === 'preset_titus') {
-          return '<svg viewBox="0 0 64 64" width="' + s + '" height="' + s + '" xmlns="http://www.w3.org/2000/svg">' +
-            '<rect width="64" height="64" rx="14" fill="#0B192C"/>' +
-            '<path d="M18 22 C12 16 12 8 17 5 C19 10 21 15 24 18 Z" fill="#F59E0B" stroke="#09090B" stroke-width="2" stroke-linejoin="round"/>' +
-            '<path d="M46 22 C52 16 52 8 47 5 C45 10 43 15 40 18 Z" fill="#F59E0B" stroke="#09090B" stroke-width="2" stroke-linejoin="round"/>' +
-            '<path d="M14 34 L4 22 L11 26 L6 30 L14 36 Z" fill="#FBBF24" stroke="#09090B" stroke-width="1.6" stroke-linejoin="round"/>' +
-            '<path d="M50 34 L60 22 L53 26 L58 30 L50 36 Z" fill="#FBBF24" stroke="#09090B" stroke-width="1.6" stroke-linejoin="round"/>' +
-            '<path d="M16 32 C16 18 23 13 32 13 C41 13 48 18 48 32 L46 46 L32 54 L18 46 Z" fill="#2563EB" stroke="#09090B" stroke-width="2.2"/>' +
-            '<path d="M18 28 L32 22 L46 28 L45 45 L32 52 L19 45 Z" fill="#CBD5E1" stroke="#09090B" stroke-width="1.8"/>' +
-            '<path d="M22 33 H42 L40 40 L32 42 L24 40 Z" fill="#09090B"/>' +
-            '<rect x="27" y="34" width="3" height="6" rx="1" fill="#CBD5E1"/>' +
-            '<rect x="34" y="34" width="3" height="6" rx="1" fill="#CBD5E1"/>' +
-            '<path d="M24 25 L32 21 L40 25 L32 29 Z" fill="#F59E0B" stroke="#09090B" stroke-width="1.4"/>' +
-            '<circle cx="15" cy="34" r="3" fill="#F59E0B" stroke="#09090B" stroke-width="1.4"/>' +
-            '<circle cx="49" cy="34" r="3" fill="#F59E0B" stroke="#09090B" stroke-width="1.4"/>' +
-            '</svg>';
-        }
-        if (char.id === 'preset_abret') {
-          return '<svg viewBox="0 0 64 64" width="' + s + '" height="' + s + '" xmlns="http://www.w3.org/2000/svg">' +
-            '<rect width="64" height="64" rx="14" fill="#18181B"/>' +
-            '<path d="M12 48 C10 24 18 10 32 10 C46 10 54 24 52 48 L48 56 H16 Z" fill="#F8FAFC" stroke="#09090B" stroke-width="2.2" stroke-linejoin="round"/>' +
-            '<path d="M16 44 C15 26 21 15 32 15 C43 15 49 26 48 44 Z" fill="#991B1B" stroke="#09090B" stroke-width="1.6"/>' +
-            '<path d="M30 10 H34 V20 H30 Z M26 13 H38 V17 H26 Z" fill="#B91C1C" stroke="#D97706" stroke-width="0.9"/>' +
-            '<rect x="19" y="24" width="26" height="22" rx="9" fill="#FDE6D2" stroke="#09090B" stroke-width="1.6"/>' +
-            '<path d="M19 30 C21 20 28 19 32 24 C36 19 43 20 45 30 C41 25 36 25 32 28 C28 25 23 25 19 30 Z" fill="#18181B"/>' +
-            '<rect x="22" y="32" width="8" height="5" rx="1.2" fill="rgba(255,255,255,0.25)" stroke="#09090B" stroke-width="1.5"/>' +
-            '<rect x="34" y="32" width="8" height="5" rx="1.2" fill="rgba(255,255,255,0.25)" stroke="#09090B" stroke-width="1.5"/>' +
-            '<line x1="30" y1="34" x2="34" y2="34" stroke="#09090B" stroke-width="1.5"/>' +
-            '<circle cx="26" cy="34.5" r="1.3" fill="#09090B"/>' +
-            '<circle cx="38" cy="34.5" r="1.3" fill="#09090B"/>' +
-            '<path d="M29 41 Q32 43 36 40.5" fill="none" stroke="#09090B" stroke-width="1.5" stroke-linecap="round"/>' +
-            '<path d="M14 54 C14 48 19 46 24 46 H40 C45 46 50 48 50 54 Z" fill="#F59E0B" stroke="#09090B" stroke-width="1.8"/>' +
-            '<rect x="25" y="47" width="14" height="9" fill="#F8FAFC" stroke="#09090B" stroke-width="1.4"/>' +
-            '<path d="M31 48 H33 V55 H31 Z M28.5 50.5 H35.5 V52.5 H28.5 Z" fill="#B91C1C"/>' +
-            '</svg>';
-        }
         const c = char.color || '#A855F7';
         return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none">' +
           '<circle cx="12" cy="8" r="4" fill="' + c + '" fill-opacity="0.28" stroke="' + c + '" stroke-width="1.8"/>' +
@@ -1345,25 +1372,14 @@
         '</svg>';
     }
 
-    // Utilitário: converte qualquer imagem para PNG com fundo #000000 e tamanho máximo 512px
     function processImageWithBlackBg(file, maxSize, callback) {
-      if (!file) {
-        callback('Nenhum arquivo selecionado.', null);
-        return;
-      }
-      if (!file.type || file.type.indexOf('image/') !== 0) {
-        callback('Selecione um arquivo de imagem válido (PNG, JPG ou WEBP).', null);
-        return;
-      }
+      if (!file) { callback('Nenhum arquivo selecionado.', null); return; }
+      if (!file.type || file.type.indexOf('image/') !== 0) { callback('Selecione um arquivo de imagem válido (PNG, JPG ou WEBP).', null); return; }
       const reader = new FileReader();
-      reader.onerror = function() {
-        callback('Erro ao ler o arquivo de imagem.', null);
-      };
+      reader.onerror = function() { callback('Erro ao ler o arquivo de imagem.', null); };
       reader.onload = function(e) {
         const img = new Image();
-        img.onerror = function() {
-          callback('Não foi possível decodificar esta imagem.', null);
-        };
+        img.onerror = function() { callback('Não foi possível decodificar esta imagem.', null); };
         img.onload = function() {
           try {
             const size = maxSize || 512;
@@ -1371,30 +1387,20 @@
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
-
-            // Fundo preto sólido #000000
             ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, size, size);
-
             const scale = Math.min(size / img.width, size / img.height);
             const drawW = img.width * scale;
             const drawH = img.height * scale;
-            const offsetX = (size - drawW) / 2;
-            const offsetY = (size - drawH) / 2;
-            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-
-            const dataUrl = canvas.toDataURL('image/png');
-            callback(null, dataUrl);
-          } catch (err) {
-            callback('Falha ao processar a imagem no canvas.', null);
-          }
+            ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+            callback(null, canvas.toDataURL('image/png'));
+          } catch (err) { callback('Falha ao processar a imagem no canvas.', null); }
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    // Gráfico hexagonal SVG
     function renderRadarSvg(isEnd) {
       const cx = 120, cy = 104, r = 72;
       const labels = ['Corpo', 'Mente', 'Descanso', 'Combustível', 'Conexão', 'Propósito'];
@@ -1403,9 +1409,7 @@
         const a = (Math.PI / 3) * i - Math.PI / 2;
         return [cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k];
       };
-      const poly = function(k) {
-        return labels.map(function(_, i) { return pt(i, k).join(','); }).join(' ');
-      };
+      const poly = function(k) { return labels.map(function(_, i) { return pt(i, k).join(','); }).join(' '); };
       const dataPoly = vals.map(function(v, i) { return pt(i, v).join(','); }).join(' ');
       const textEls = labels.map(function(lbl, i) {
         const p = pt(i, 1.24);
@@ -1426,7 +1430,6 @@
         '</svg>';
     }
 
-    // 1. INÍCIO
     function renderSplash() {
       return `
         <div class="screen" style="justify-content:space-between;text-align:center;padding-top:24px;">
@@ -1435,18 +1438,11 @@
             <h1 style="font-size:32px;font-weight:900;letter-spacing:-0.02em;">VÉRTICE</h1>
             <p class="muted" style="font-size:13px;margin-top:6px;line-height:1.45;">Transforme suas metas diárias em uma jornada RPG de evolução real.</p>
           </div>
-
           <div class="card" style="text-align:left;margin:16px 0;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;">
-              <div>
-                <div class="label" style="margin-bottom:2px;">Início</div>
-                <div style="font-size:12px;font-weight:800;">17 de dez. de 2026</div>
-              </div>
+              <div><div class="label" style="margin-bottom:2px;">Início</div><div style="font-size:12px;font-weight:800;">17 de dez. de 2026</div></div>
               <span class="purple-text" style="font-weight:900;">→</span>
-              <div style="text-align:right;">
-                <div class="label" style="margin-bottom:2px;">Término</div>
-                <div style="font-size:12px;font-weight:800;">20 de fev. de 2027</div>
-              </div>
+              <div style="text-align:right;"><div class="label" style="margin-bottom:2px;">Término</div><div style="font-size:12px;font-weight:800;">20 de fev. de 2027</div></div>
             </div>
             <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:#E4E4E7;line-height:1.75;">
               <span class="purple-text">✓</span> Geração do programa<br/>
@@ -1456,7 +1452,6 @@
               <span class="purple-text">✓</span> 8 ferramentas exclusivas
             </div>
           </div>
-
           <div style="display:flex;flex-direction:column;gap:10px;">
             <button type="button" class="btn-primary" onclick="navigateTo('onboarding')">Iniciar Meu Programa</button>
             <button type="button" class="btn-secondary" onclick="navigateTo('login')">Já tenho conta • Login</button>
@@ -1464,7 +1459,6 @@
         </div>`;
     }
 
-    // 2. PERGUNTAS
     function renderOnboarding() {
       return `
         <div class="screen" style="justify-content:space-between;">
@@ -1474,12 +1468,10 @@
               <span style="font-size:14px;font-weight:800;">Configurar Desafio</span>
               <span class="badge-pill">7–365d</span>
             </div>
-
             <div class="card" style="margin-bottom:12px;">
               <label class="label" for="ob-name">Seu nome</label>
               <input id="ob-name" class="input" type="text" value="${escapeHtml(state.name)}" oninput="state.name=this.value;saveState();" placeholder="Como quer ser chamado?" />
             </div>
-
             <div class="card" style="margin-bottom:12px;">
               <span class="label">Foco principal</span>
               <div class="pill-row">
@@ -1488,7 +1480,6 @@
                 }).join('')}
               </div>
             </div>
-
             <div class="card" style="margin-bottom:12px;">
               <span class="label">Maior obstáculo</span>
               <div class="pill-row">
@@ -1497,7 +1488,6 @@
                 }).join('')}
               </div>
             </div>
-
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="label" style="margin:0;">Duração do desafio</span>
@@ -1512,12 +1502,10 @@
               <div class="muted" style="font-size:11px;margin-top:10px;">Previsão de término: <strong style="color:#fff;">${getEndDateString()}</strong></div>
             </div>
           </div>
-
           <button type="button" class="btn-primary" style="margin-top:16px;" onclick="navigateTo('login')">Continuar para Login</button>
         </div>`;
     }
 
-    // 3. LOGIN (SEM Google/Gmail)
     function startFaceId() {
       const ov = document.getElementById('faceid-overlay');
       const st = document.getElementById('faceid-status');
@@ -1541,28 +1529,22 @@
             <button type="button" class="icon-btn" style="margin-bottom:18px;" onclick="navigateTo('onboarding')">←</button>
             <h2 style="font-size:26px;font-weight:900;margin-bottom:6px;">Acesse sua conta</h2>
             <p class="muted" style="font-size:13px;margin-bottom:22px;">Entre com segurança usando o Face ID do iPhone ou sua conta Apple.</p>
-
             <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
               <button type="button" class="btn-faceid" onclick="startFaceId()">Entrar com Face ID</button>
               <button type="button" class="btn-apple" onclick="navigateTo('summary');showToast('Conectado com Apple!');">
-                <span></span>
-                <span>Continuar com Apple</span>
+                <span></span><span>Continuar com Apple</span>
               </button>
             </div>
-
             <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0;">ou continue com e-mail</div>
-
             <div style="display:flex;flex-direction:column;gap:10px;">
               <input class="input" type="email" placeholder="Seu e-mail" />
               <input class="input" type="password" placeholder="Sua senha" />
             </div>
           </div>
-
           <button type="button" class="btn-primary" style="margin-top:20px;" onclick="navigateTo('summary')">Entrar e Ver Meu Plano</button>
         </div>`;
     }
 
-    // 4. PLANO
     function renderSummary() {
       const isEnd = state.radarMode === 'end';
       const stats = isEnd
@@ -1575,19 +1557,11 @@
             <h2 style="font-size:16px;font-weight:800;">Seu Plano</h2>
             <span class="badge-pill">${state.durationDays} dias</span>
           </div>
-
           <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div class="label" style="margin-bottom:2px;">Início</div>
-              <div style="font-size:12px;font-weight:700;">17 de dez. de 2026</div>
-            </div>
+            <div><div class="label" style="margin-bottom:2px;">Início</div><div style="font-size:12px;font-weight:700;">17 de dez. de 2026</div></div>
             <span class="purple-text" style="font-weight:900;">→</span>
-            <div style="text-align:right;">
-              <div class="label" style="margin-bottom:2px;">Término</div>
-              <div style="font-size:12px;font-weight:700;">${getEndDateString()}</div>
-            </div>
+            <div style="text-align:right;"><div class="label" style="margin-bottom:2px;">Término</div><div style="font-size:12px;font-weight:700;">${getEndDateString()}</div></div>
           </div>
-
           <div class="card" style="margin-bottom:12px;">
             <div class="seg-toggle" style="margin-bottom:10px;">
               <button type="button" class="seg-btn ${!isEnd ? 'active' : ''}" onclick="state.radarMode='start';saveState();render();">Dia 1</button>
@@ -1595,19 +1569,16 @@
             </div>
             ${renderRadarSvg(isEnd)}
           </div>
-
           <span class="label">Status do Desafiante</span>
           <div class="stats-grid" style="margin-bottom:16px;">
             ${Object.keys(stats).map(function(k) {
               return '<div class="stat-card ' + (isEnd ? 'boosted' : '') + '"><div class="stat-lbl">' + k + '</div><div class="stat-val">' + stats[k] + '</div></div>';
             }).join('')}
           </div>
-
           <button type="button" class="btn-primary" onclick="navigateTo('dashboard')">Ir para Minhas Metas</button>
         </div>`;
     }
 
-    // 5. METAS
     function toggleGoal(id) {
       const g = state.goals.find(function(item) { return item.id === id; });
       if (!g) return;
@@ -1618,11 +1589,8 @@
       saveState();
       render();
       if (g.done) {
-        if (newLevel > oldLevel) {
-          triggerPush('LEVEL UP! Você alcançou o Nível ' + newLevel + '!');
-        } else {
-          showToast('+' + g.xp + ' XP conquistado!');
-        }
+        if (newLevel > oldLevel) triggerPush('LEVEL UP! Você alcançou o Nível ' + newLevel + '!');
+        else showToast('+' + g.xp + ' XP conquistado!');
       }
     }
 
@@ -1649,11 +1617,8 @@
       state.reminderEnabled = !state.reminderEnabled;
       saveState();
       render();
-      if (state.reminderEnabled) {
-        triggerPush('Lembrete diário ativado para ' + state.reminderTime + '!');
-      } else {
-        showToast('Lembrete diário desativado.');
-      }
+      if (state.reminderEnabled) triggerPush('Lembrete diário ativado para ' + state.reminderTime + '!');
+      else showToast('Lembrete diário desativado.');
     }
 
     function simulateMidnight() {
@@ -1662,16 +1627,8 @@
       const earnedXp = state.goals.filter(function(g) { return g.done; }).reduce(function(sum, g) { return sum + (g.xp || 0); }, 0);
       const dayDate = new Date(BASE_DATE.getTime());
       dayDate.setDate(dayDate.getDate() + Math.max(0, state.currentDay - 1));
-
       if (!Array.isArray(state.history)) state.history = [];
-      state.history.unshift({
-        day: state.currentDay,
-        date: formatDateBR(dayDate),
-        done: doneGoals,
-        missed: missedGoals,
-        xpEarned: earnedXp
-      });
-
+      state.history.unshift({ day: state.currentDay, date: formatDateBR(dayDate), done: doneGoals, missed: missedGoals, xpEarned: earnedXp });
       const completedAny = doneGoals.length > 0;
       state.goals = state.goals.map(function(g) { return Object.assign({}, g, { done: false }); });
       state.currentDay = Math.min(state.durationDays, state.currentDay + 1);
@@ -1700,7 +1657,6 @@
               </button>
             </div>
           </div>
-
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
             <div class="card" style="padding:10px 12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
@@ -1715,20 +1671,15 @@
               <div style="font-size:18px;font-weight:900;color:#FCD34D;">${state.streak} dias</div>
             </div>
           </div>
-
           <div class="card" style="margin-bottom:12px;padding:12px;">
             <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:6px;">
-              <span>Progresso de hoje</span>
-              <span>${doneCount}/${state.goals.length} (${pct}%)</span>
+              <span>Progresso de hoje</span><span>${doneCount}/${state.goals.length} (${pct}%)</span>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
           </div>
-
           <div class="card" style="margin-bottom:12px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div style="display:flex;align-items:center;gap:8px;">
-              <button type="button" class="switch-btn ${state.reminderEnabled ? 'on' : ''}" onclick="toggleReminder()" aria-label="Ativar lembrete">
-                <span class="switch-knob"></span>
-              </button>
+              <button type="button" class="switch-btn ${state.reminderEnabled ? 'on' : ''}" onclick="toggleReminder()" aria-label="Ativar lembrete"><span class="switch-knob"></span></button>
               <div style="font-size:12px;font-weight:700;">Lembrete</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
@@ -1736,12 +1687,10 @@
               <button type="button" class="pill active" style="padding:5px 9px;font-size:10px;" onclick="triggerPush('Hora de cumprir suas metas diárias!')">Testar</button>
             </div>
           </div>
-
           <form style="display:flex;gap:6px;margin-bottom:12px;" onsubmit="addGoal(event)">
             <input id="new-goal-title" class="input" type="text" placeholder="Nova meta diária..." />
             <button type="submit" class="icon-btn" style="background:var(--purple);border-color:var(--purple-bright);">+</button>
           </form>
-
           <div style="margin-bottom:12px;">
             ${state.goals.map(function(g) {
               return '<div class="goal-item ' + (g.done ? 'done' : '') + '">' +
@@ -1754,17 +1703,14 @@
               '</div>';
             }).join('')}
           </div>
-
           <button type="button" class="btn-secondary" onclick="simulateMidnight()">Simular 00:00 (Virar o Dia)</button>
         </div>`;
     }
 
-    // 5.5 HISTÓRICO (Metas feitas e não feitas)
     function renderHistory() {
       const hist = Array.isArray(state.history) ? state.history : [];
       const currentDone = state.goals.filter(function(g) { return g.done; });
       const currentMissed = state.goals.filter(function(g) { return !g.done; });
-
       return `
         <div class="screen">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -1772,22 +1718,16 @@
             <h2 style="font-size:17px;font-weight:800;">Histórico</h2>
             <span class="badge-pill">${hist.length}d</span>
           </div>
-
           <div class="card" style="margin-bottom:12px;border-color:rgba(139,92,246,0.45);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <span style="font-size:13px;font-weight:800;">Hoje • Dia ${state.currentDay}</span>
               <span class="badge-pill">Em andamento</span>
             </div>
             <div style="font-size:11px;font-weight:700;color:#6EE7B7;margin-bottom:4px;">Feitas (${currentDone.length})</div>
-            ${currentDone.length
-              ? currentDone.map(function(g) { return '<div style="font-size:12px;color:#E4E4E7;padding:2px 0;">✓ ' + escapeHtml(g.title) + '</div>'; }).join('')
-              : '<div class="muted" style="font-size:11px;margin-bottom:4px;">Nenhuma concluída hoje ainda.</div>'}
+            ${currentDone.length ? currentDone.map(function(g) { return '<div style="font-size:12px;color:#E4E4E7;padding:2px 0;">✓ ' + escapeHtml(g.title) + '</div>'; }).join('') : '<div class="muted" style="font-size:11px;margin-bottom:4px;">Nenhuma concluída hoje ainda.</div>'}
             <div style="font-size:11px;font-weight:700;color:#FCA5A5;margin:8px 0 4px;">Não feitas (${currentMissed.length})</div>
-            ${currentMissed.length
-              ? currentMissed.map(function(g) { return '<div style="font-size:12px;color:#A1A1AA;padding:2px 0;">✕ ' + escapeHtml(g.title) + '</div>'; }).join('')
-              : '<div style="font-size:11px;color:#6EE7B7;">Todas concluídas!</div>'}
+            ${currentMissed.length ? currentMissed.map(function(g) { return '<div style="font-size:12px;color:#A1A1AA;padding:2px 0;">✕ ' + escapeHtml(g.title) + '</div>'; }).join('') : '<div style="font-size:11px;color:#6EE7B7;">Todas concluídas!</div>'}
           </div>
-
           <span class="label">Dias anteriores (${hist.length})</span>
           ${hist.length === 0
             ? '<div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);">' +
@@ -1798,41 +1738,24 @@
             : hist.map(function(entry) {
                 return '<div class="card" style="margin-bottom:10px;">' +
                   '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-                    '<div>' +
-                      '<div style="font-size:13px;font-weight:800;">Dia ' + entry.day + '</div>' +
-                      '<div class="muted" style="font-size:10px;">' + escapeHtml(entry.date) + '</div>' +
-                    '</div>' +
+                    '<div><div style="font-size:13px;font-weight:800;">Dia ' + entry.day + '</div><div class="muted" style="font-size:10px;">' + escapeHtml(entry.date) + '</div></div>' +
                     '<span class="purple-text" style="font-size:12px;font-weight:800;">+' + entry.xpEarned + ' XP</span>' +
                   '</div>' +
                   '<div style="font-size:11px;font-weight:700;color:#6EE7B7;margin-bottom:3px;">Feitas (' + entry.done.length + ')</div>' +
-                  (entry.done.length
-                    ? entry.done.map(function(t) { return '<div style="font-size:12px;color:#E4E4E7;padding:1px 0;">✓ ' + escapeHtml(t) + '</div>'; }).join('')
-                    : '<div class="muted" style="font-size:11px;">Nenhuma</div>') +
+                  (entry.done.length ? entry.done.map(function(t) { return '<div style="font-size:12px;color:#E4E4E7;padding:1px 0;">✓ ' + escapeHtml(t) + '</div>'; }).join('') : '<div class="muted" style="font-size:11px;">Nenhuma</div>') +
                   '<div style="font-size:11px;font-weight:700;color:#FCA5A5;margin:8px 0 3px;">Não feitas (' + entry.missed.length + ')</div>' +
-                  (entry.missed.length
-                    ? entry.missed.map(function(t) { return '<div style="font-size:12px;color:#A1A1AA;padding:1px 0;">✕ ' + escapeHtml(t) + '</div>'; }).join('')
-                    : '<div style="font-size:11px;color:#6EE7B7;">Nenhuma pendente!</div>') +
+                  (entry.missed.length ? entry.missed.map(function(t) { return '<div style="font-size:12px;color:#A1A1AA;padding:1px 0;">✕ ' + escapeHtml(t) + '</div>'; }).join('') : '<div style="font-size:11px;color:#6EE7B7;">Nenhuma pendente!</div>') +
                 '</div>';
               }).join('')}
         </div>`;
     }
 
-    // 6. AVATAR
     function openAvatarModal() {
       pendingAvatarDataUrl = null;
       pendingAvatarBodyDataUrl = null;
-      const fileInput = document.getElementById('av-file');
-      if (fileInput) fileInput.value = '';
-      const bodyFileInput = document.getElementById('av-body-file');
-      if (bodyFileInput) bodyFileInput.value = '';
-      const wrap = document.getElementById('av-preview-wrap');
-      if (wrap) wrap.style.display = 'none';
-      const bodyWrap = document.getElementById('av-body-preview-wrap');
-      if (bodyWrap) bodyWrap.style.display = 'none';
-      const st = document.getElementById('av-upload-status');
-      if (st) { st.textContent = ''; st.className = 'upload-status'; }
-      const bodySt = document.getElementById('av-body-upload-status');
-      if (bodySt) { bodySt.textContent = ''; bodySt.className = 'upload-status'; }
+      ['av-file', 'av-body-file'].forEach(function(id) { const el = document.getElementById(id); if (el) el.value = ''; });
+      ['av-preview-wrap', 'av-body-preview-wrap'].forEach(function(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+      ['av-upload-status', 'av-body-upload-status'].forEach(function(id) { const el = document.getElementById(id); if (el) { el.textContent = ''; el.className = 'upload-status'; } });
       const modal = document.getElementById('avatar-modal');
       if (modal) modal.classList.add('open');
     }
@@ -1850,12 +1773,7 @@
       if (!f) return;
       if (st) { st.textContent = 'Processando imagem...'; st.className = 'upload-status'; }
       processImageWithBlackBg(f, 384, function(err, dataUrl) {
-        if (err) {
-          pendingAvatarDataUrl = null;
-          if (wrap) wrap.style.display = 'none';
-          if (st) { st.textContent = err; st.className = 'upload-status err'; }
-          return;
-        }
+        if (err) { pendingAvatarDataUrl = null; if (wrap) wrap.style.display = 'none'; if (st) { st.textContent = err; st.className = 'upload-status err'; } return; }
         pendingAvatarDataUrl = dataUrl;
         if (img) img.src = dataUrl;
         if (wrap) wrap.style.display = 'flex';
@@ -1871,12 +1789,7 @@
       if (!f) return;
       if (st) { st.textContent = 'Processando corpo inteiro...'; st.className = 'upload-status'; }
       processImageWithBlackBg(f, 512, function(err, dataUrl) {
-        if (err) {
-          pendingAvatarBodyDataUrl = null;
-          if (wrap) wrap.style.display = 'none';
-          if (st) { st.textContent = err; st.className = 'upload-status err'; }
-          return;
-        }
+        if (err) { pendingAvatarBodyDataUrl = null; if (wrap) wrap.style.display = 'none'; if (st) { st.textContent = err; st.className = 'upload-status err'; } return; }
         pendingAvatarBodyDataUrl = dataUrl;
         if (img) img.src = dataUrl;
         if (wrap) wrap.style.display = 'flex';
@@ -1886,22 +1799,13 @@
 
     function onHeroBodyUploadChange(ev) {
       const char = getCharById(state.selectedAvatarId);
-      if (!char) {
-        showToast('Selecione ou adicione um avatar primeiro.');
-        return;
-      }
+      if (!char) { showToast('Selecione ou adicione um avatar primeiro.'); return; }
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       processImageWithBlackBg(f, 512, function(err, dataUrl) {
-        if (err) {
-          showToast(err);
-          return;
-        }
+        if (err) { showToast(err); return; }
         char.fullBodyDataUrl = dataUrl;
-        if (saveState()) {
-          render();
-          showToast('Corpo inteiro vinculado a ' + char.name + '!');
-        }
+        if (saveState()) { render(); showToast('Corpo inteiro vinculado a ' + char.name + '!'); }
       });
     }
 
@@ -1916,31 +1820,13 @@
       const unlockLevel = unlockEl ? Math.max(1, Math.min(100, parseInt(unlockEl.value, 10) || 1)) : 1;
       if (!name) return;
       const id = 'av_' + Date.now();
-      state.customAvatars.push({
-        id: id,
-        name: name,
-        role: role,
-        weapon: weapon,
-        rarity: rarity,
-        unlockLevel: unlockLevel,
-        isCustom: true,
-        imageDataUrl: pendingAvatarDataUrl || null,
-        fullBodyDataUrl: pendingAvatarBodyDataUrl || null
-      });
+      state.customAvatars.push({ id: id, name: name, role: role, weapon: weapon, rarity: rarity, unlockLevel: unlockLevel, isCustom: true, imageDataUrl: pendingAvatarDataUrl || null, fullBodyDataUrl: pendingAvatarBodyDataUrl || null });
       state.avatars = state.customAvatars;
-      if (getLevelInfo(state.totalXp).level >= unlockLevel) {
-        state.selectedAvatarId = id;
-      }
+      if (state.previewUnlockAll || getLevelInfo(state.totalXp).level >= unlockLevel) state.selectedAvatarId = id;
       pendingAvatarDataUrl = null;
       pendingAvatarBodyDataUrl = null;
-      if (saveState()) {
-        closeAvatarModal();
-        render();
-        showToast('Avatar "' + name + '" adicionado!');
-      } else {
-        state.customAvatars.pop();
-        state.avatars = state.customAvatars;
-      }
+      if (saveState()) { closeAvatarModal(); render(); showToast('Avatar "' + name + '" adicionado!'); }
+      else { state.customAvatars.pop(); state.avatars = state.customAvatars; }
     }
 
     function requestDeleteAvatar(ev, id) {
@@ -1950,12 +1836,7 @@
       if (!target) return;
       pendingDeleteAvatarId = id;
       const textEl = document.getElementById('delete-avatar-text');
-      if (textEl) {
-        textEl.textContent = 'Tem certeza que deseja excluir "' + target.name + '"?' +
-          (state.selectedAvatarId === id
-            ? (chars.length > 1 ? ' O primeiro avatar restante será equipado automaticamente.' : ' A lista ficará vazia até você adicionar um novo avatar.')
-            : '');
-      }
+      if (textEl) textEl.textContent = 'Tem certeza que deseja excluir "' + target.name + '"?';
       const modal = document.getElementById('delete-avatar-modal');
       if (modal) modal.classList.add('open');
     }
@@ -1972,54 +1853,67 @@
       state.customAvatars = state.customAvatars.filter(function(c) { return c.id !== id; });
       state.avatars = state.customAvatars;
       const remaining = getAllChars();
-      if (state.selectedAvatarId === id) {
-        state.selectedAvatarId = remaining.length > 0 ? remaining[0].id : null;
-      }
+      if (state.selectedAvatarId === id) state.selectedAvatarId = remaining.length > 0 ? remaining[0].id : null;
       closeDeleteAvatarModal();
       saveState();
       render();
       showToast('Avatar excluído!');
     }
 
+    function togglePreviewUnlock() {
+      state.previewUnlockAll = !state.previewUnlockAll;
+      saveState();
+      render();
+      showToast(state.previewUnlockAll ? 'Prévia liberada: todos os avatares desbloqueados!' : 'Modo nível real ativado.');
+    }
+
     function renderAvatar() {
       const chars = getAllChars();
       const selected = getCharById(state.selectedAvatarId);
       const userLevel = getLevelInfo(state.totalXp).level;
-      if (chars.length === 0) {
-        return `
-          <div class="screen">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-              <button type="button" class="icon-btn" onclick="navigateTo('dashboard')">←</button>
-              <h2 style="font-size:17px;font-weight:800;">Avatares RPG</h2>
-              <button type="button" class="pill active" style="padding:6px 10px;font-size:11px;" onclick="navigateTo('hero')">Herói</button>
-            </div>
-
-            <div class="card" style="text-align:center;padding:34px 20px;margin-top:16px;border-style:dashed;border-color:rgba(139,92,246,0.5);">
-              <div style="width:68px;height:68px;border-radius:20px;background:var(--purple-soft);border:1px solid rgba(139,92,246,0.45);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:var(--purple-bright);">+</div>
-              <div style="font-size:16px;font-weight:800;margin-bottom:6px;">Nenhum avatar adicionado ainda</div>
-              <p class="muted" style="font-size:12px;line-height:1.5;margin-bottom:18px;">Adicione seus próprios personagens em PNG com nome, classe e arma principal para equipar no Vértice.</p>
-              <button type="button" class="btn-primary" onclick="openAvatarModal()">+ Adicionar Avatar</button>
-            </div>
-          </div>`;
-      }
+      const imageAvatars = PRESET_AVATARS.filter(function(c) { return Boolean(c.img); });
 
       return `
         <div class="screen">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <button type="button" class="icon-btn" onclick="navigateTo('dashboard')">←</button>
             <h2 style="font-size:17px;font-weight:800;">Avatares RPG</h2>
-            <button type="button" class="pill active" style="padding:6px 10px;font-size:11px;" onclick="navigateTo('hero')">Herói</button>
+            <button type="button" class="pill ${state.previewUnlockAll ? 'active' : ''}" style="padding:5px 9px;font-size:10px;" onclick="togglePreviewUnlock()">
+              ${state.previewUnlockAll ? 'Prévia: ON' : 'Nível Real'}
+            </button>
           </div>
 
+          <!-- Prévia dos Avatares Míticos com Imagem e Fallback SVG -->
+          <div class="card" style="margin-bottom:12px;border-color:rgba(168,85,247,0.45);background:linear-gradient(180deg, rgba(139,92,246,0.12), #18181B);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="label" style="margin:0;color:#DDD6FE;">Prévia dos Seus Avatares (${imageAvatars.length})</span>
+              <span style="font-size:10px;color:#A1A1AA;">Clique para testar</span>
+            </div>
+            <div class="preview-strip">
+              ${imageAvatars.map(function(c) {
+                const active = state.selectedAvatarId === c.id;
+                const fallback = makeFallbackSvgDataUri(c.name, c.color);
+                return '<div class="preview-chip ' + (active ? 'active' : '') + '" onclick="state.selectedAvatarId=\'' + c.id + '\';saveState();render();showToast(\'' + escapeHtml(c.name) + ' em prévia!\');">' +
+                  '<div class="preview-chip-img-wrap">' +
+                    '<img src="' + c.img + '" alt="' + escapeHtml(c.name) + '" onerror="this.onerror=null;this.src=\'' + fallback + '\';" />' +
+                  '</div>' +
+                  '<span class="preview-chip-name">' + escapeHtml(c.name) + '</span>' +
+                '</div>';
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Card do Avatar Equipado em Destaque -->
           <div class="card" style="margin-bottom:12px;">
             <div style="display:flex;align-items:center;gap:12px;">
-              <div class="avatar-thumb">${renderAvatarContent(selected)}</div>
+              <div class="avatar-thumb" style="width:78px;height:78px;">${renderAvatarContent(selected, 78)}</div>
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span style="font-size:15px;font-weight:800;">${escapeHtml(selected.name)}</span>
+                  <span style="font-size:16px;font-weight:900;">${escapeHtml(selected.name)}</span>
                   <span class="${getRarityClass(selected.rarity || 'Comum')}">${escapeHtml(selected.rarity || 'Comum')}</span>
                 </div>
-                <div class="muted" style="font-size:11px;margin-top:2px;">${escapeHtml(selected.role)} • ${escapeHtml(selected.weapon)}</div>
+                <div class="muted" style="font-size:11px;margin-top:3px;">${escapeHtml(selected.role)} • ${escapeHtml(selected.weapon)}</div>
+                ${selected.img ? '<div style="font-size:10px;color:#6EE7B7;margin-top:4px;">Arquivo: ' + escapeHtml(selected.img) + '</div>' : ''}
               </div>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
@@ -2031,7 +1925,7 @@
           <div class="avatar-grid">
             ${chars.map(function(c) {
               const reqLvl = Number(c.unlockLevel) || 1;
-              const locked = userLevel < reqLvl;
+              const locked = !state.previewUnlockAll && userLevel < reqLvl;
               const rarity = c.rarity || 'Comum';
               const clickAction = locked
                 ? "showToast('Desbloqueia no Nível " + reqLvl + " (você está no Nível " + userLevel + ")!');"
@@ -2055,7 +1949,6 @@
         </div>`;
     }
 
-    // 7. HERÓI (Corpo Inteiro + Equipamentos)
     function renderArmorOverlay(armor) {
       if (!armor || armor.id === 'none') return '';
       return '<path d="M58 106 Q90 96 122 106 L126 148 Q90 154 54 148 Z" fill="' + armor.color + '" stroke="#09090B" stroke-width="3.5"/>' +
@@ -2102,7 +1995,7 @@
         : '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;">' +
             classChars.map(function(c) {
               const reqLvl = Number(c.unlockLevel) || 1;
-              const locked = userLevel < reqLvl;
+              const locked = !state.previewUnlockAll && userLevel < reqLvl;
               const selected = state.selectedAvatarId === c.id;
               const clickAction = locked
                 ? "showToast('Desbloqueia no Nível " + reqLvl + " (você está no Nível " + userLevel + ")!');"
@@ -2121,68 +2014,21 @@
       const heroRole = char ? char.role : 'Nenhum equipado';
       const charImg = char ? (char.imageDataUrl || char.img) : null;
       const charFullBodyImg = char ? char.fullBodyDataUrl : null;
+      const fallbackSvg = makeFallbackSvgDataUri(heroName, char ? char.color : '#8B5CF6');
 
       const headInner = charImg
-        ? '<defs><clipPath id="hc"><circle cx="90" cy="64" r="38"/></clipPath></defs><circle cx="90" cy="64" r="40" fill="#18122B" stroke="#A855F7" stroke-width="3"/><image href="' + charImg + '" x="52" y="26" width="76" height="76" preserveAspectRatio="xMidYMid slice" clip-path="url(#hc)"/>'
+        ? '<defs><clipPath id="hc"><circle cx="90" cy="64" r="38"/></clipPath></defs><circle cx="90" cy="64" r="40" fill="#18122B" stroke="#A855F7" stroke-width="3"/><image href="' + fallbackSvg + '" x="52" y="26" width="76" height="76" preserveAspectRatio="xMidYMid slice" clip-path="url(#hc)"/><image href="' + charImg + '" x="52" y="26" width="76" height="76" preserveAspectRatio="xMidYMid slice" clip-path="url(#hc)" onerror="this.style.display=\'none\';"/>'
         : '<circle cx="90" cy="64" r="32" fill="#18122B" stroke="#A855F7" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="90" cy="56" r="10" fill="rgba(168,85,247,0.28)" stroke="#A855F7" stroke-width="2"/><path d="M72 80c0-8 8-12 18-12s18 4 18 12" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>';
 
       const heroStageInner = charFullBodyImg
-        ? '<defs>' +
-            '<linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#0B192C"/>' +
-              '<stop offset="55%" stop-color="#1E3A5F"/>' +
-              '<stop offset="100%" stop-color="#2D3748"/>' +
-            '</linearGradient>' +
-            '<linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#334155"/>' +
-              '<stop offset="100%" stop-color="#0F172A"/>' +
-            '</linearGradient>' +
-            '<radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">' +
-              '<stop offset="0%" stop-color="#FEF08A" stop-opacity="0.9"/>' +
-              '<stop offset="60%" stop-color="#F59E0B" stop-opacity="0.25"/>' +
-              '<stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>' +
-            '</radialGradient>' +
-          '</defs>' +
-          '<rect x="0" y="0" width="180" height="205" rx="14" fill="url(#skyGrad)"/>' +
-          '<circle cx="142" cy="40" r="28" fill="url(#moonGlow)"/>' +
-          '<circle cx="142" cy="40" r="13" fill="#FEF9C3"/>' +
-          '<circle cx="34" cy="28" r="1.2" fill="#E0F2FE" opacity="0.8"/>' +
-          '<circle cx="62" cy="18" r="1" fill="#FEF08A" opacity="0.9"/>' +
-          '<circle cx="106" cy="26" r="1.3" fill="#E0F2FE" opacity="0.7"/>' +
-          '<circle cx="22" cy="54" r="1" fill="#FEF08A" opacity="0.75"/>' +
-          '<path d="M0 120 L22 96 L46 116 L76 88 L112 118 L148 92 L180 118 L180 165 L0 165 Z" fill="#1E293B" opacity="0.8"/>' +
-          '<path d="M0 132 H16 V122 H28 V132 H40 V122 H52 V132 H128 V122 H140 V132 H152 V122 H164 V132 H180 V168 H0 Z" fill="#111827"/>' +
-          '<rect x="10" y="128" width="4" height="22" fill="#78350F"/>' +
-          '<circle cx="12" cy="126" r="5" fill="#F59E0B" opacity="0.9"/>' +
-          '<circle cx="12" cy="124" r="2.5" fill="#FEF08A"/>' +
-          '<rect x="166" y="128" width="4" height="22" fill="#78350F"/>' +
-          '<circle cx="168" cy="126" r="5" fill="#F59E0B" opacity="0.9"/>' +
-          '<circle cx="168" cy="124" r="2.5" fill="#FEF08A"/>' +
-          '<rect x="0" y="162" width="180" height="43" fill="url(#groundGrad)"/>' +
-          '<line x1="0" y1="162" x2="180" y2="162" stroke="#D97706" stroke-width="1.5" opacity="0.55"/>' +
-          '<path d="M62 162 L40 205 M90 162 L90 205 M118 162 L140 205 M20 182 H160" stroke="#475569" stroke-width="1" opacity="0.45"/>' +
-          '<image href="' + charFullBodyImg + '" x="24" y="14" width="132" height="166" preserveAspectRatio="xMidYMid meet"/>' +
-          renderWeaponOverlay(weapon)
-        : '<rect x="64" y="144" width="20" height="36" rx="8" fill="#1E1B2E" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="96" y="144" width="20" height="36" rx="8" fill="#1E1B2E" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="60" y="168" width="26" height="14" rx="6" fill="' + bodyColor + '" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="94" y="168" width="26" height="14" rx="6" fill="' + bodyColor + '" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="38" y="108" width="18" height="38" rx="8" fill="#E69F3E" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="124" y="108" width="18" height="38" rx="8" fill="#E69F3E" stroke="#09090B" stroke-width="3"/>' +
-          '<path d="M58 106 Q90 96 122 106 L126 148 Q90 154 54 148 Z" fill="#27272A" stroke="#09090B" stroke-width="3.5"/>' +
-          renderArmorOverlay(armor) +
-          headInner +
-          renderWeaponOverlay(weapon);
+        ? '<defs><linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0B192C"/><stop offset="55%" stop-color="#1E3A5F"/><stop offset="100%" stop-color="#2D3748"/></linearGradient><linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs><rect x="0" y="0" width="180" height="205" rx="14" fill="url(#skyGrad)"/><rect x="0" y="162" width="180" height="43" fill="url(#groundGrad)"/><image href="' + charFullBodyImg + '" x="24" y="14" width="132" height="166" preserveAspectRatio="xMidYMid meet"/>' + renderWeaponOverlay(weapon)
+        : '<rect x="64" y="144" width="20" height="36" rx="8" fill="#1E1B2E" stroke="#09090B" stroke-width="3"/><rect x="96" y="144" width="20" height="36" rx="8" fill="#1E1B2E" stroke="#09090B" stroke-width="3"/><rect x="60" y="168" width="26" height="14" rx="6" fill="' + bodyColor + '" stroke="#09090B" stroke-width="3"/><rect x="94" y="168" width="26" height="14" rx="6" fill="' + bodyColor + '" stroke="#09090B" stroke-width="3"/><rect x="38" y="108" width="18" height="38" rx="8" fill="#E69F3E" stroke="#09090B" stroke-width="3"/><rect x="124" y="108" width="18" height="38" rx="8" fill="#E69F3E" stroke="#09090B" stroke-width="3"/><path d="M58 106 Q90 96 122 106 L126 148 Q90 154 54 148 Z" fill="#27272A" stroke="#09090B" stroke-width="3.5"/>' + renderArmorOverlay(armor) + headInner + renderWeaponOverlay(weapon);
 
       const customWeapons = getAllWeapons();
       const list = state.heroTab === 'armas' ? [NONE_WEAPON].concat(customWeapons) : ARMORS;
 
       const heroItemsHtml = state.heroTab === 'armas' && customWeapons.length === 0
-        ? '<div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);">' +
-            '<div style="font-size:14px;font-weight:800;margin-bottom:4px;">Nenhuma arma adicionada ainda</div>' +
-            '<p class="muted" style="font-size:11px;margin-bottom:12px;">Adicione suas próprias armas com fundo preto (#000000) para equipar no seu herói.</p>' +
-            '<button type="button" class="btn-primary" style="padding:10px 14px;font-size:12px;" onclick="navigateTo(\'weapons\')">+ Adicionar Arma</button>' +
-          '</div>'
+        ? '<div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);"><div style="font-size:14px;font-weight:800;margin-bottom:4px;">Nenhuma arma adicionada ainda</div><p class="muted" style="font-size:11px;margin-bottom:12px;">Adicione suas próprias armas com fundo preto (#000000) para equipar no seu herói.</p><button type="button" class="btn-primary" style="padding:10px 14px;font-size:12px;" onclick="navigateTo(\'weapons\')">+ Adicionar Arma</button></div>'
         : list.map(function(item) {
             const isArmor = state.heroTab !== 'armas';
             const equipped = isArmor ? state.equippedArmorId === item.id : state.equippedWeaponId === item.id;
@@ -2190,20 +2036,10 @@
             const action = isArmor
               ? "state.equippedArmorId='" + item.id + "';saveState();render();showToast('" + escapeHtml(item.name) + "!');"
               : "state.equippedWeaponId='" + item.id + "';saveState();render();showToast('" + escapeHtml(item.name) + "!');";
-
             return '<div class="card" style="padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:' + (equipped ? '#A855F7' : '#27272A') + ';background:' + (equipped ? 'rgba(139,92,246,0.14)' : '#18181B') + ';">' +
               (!isArmor ? '<div class="weapon-thumb ' + (equipped ? 'equipped' : '') + '">' + getWeaponThumbInner(item) + '</div>' : '') +
-              '<div style="min-width:0;flex:1;">' +
-                '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">' +
-                  '<span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(item.name) + '</span>' +
-                  '<span class="' + getRarityClass(item.rarity) + '">' + item.rarity + '</span>' +
-                '</div>' +
-                '<div style="font-size:10px;font-weight:700;color:#6EE7B7;">' + statText + '</div>' +
-              '</div>' +
-              '<button type="button" onclick="' + action + '" style="flex-shrink:0;border:none;border-radius:10px;padding:7px 11px;font-size:11px;font-weight:700;cursor:pointer;background:' + (equipped ? 'rgba(16,185,129,0.2)' : '#7C3AED') + ';color:' + (equipped ? '#6EE7B7' : '#fff') + ';">' +
-                (equipped ? 'Equipado' : 'Equipar') +
-              '</button>' +
-            '</div>';
+              '<div style="min-width:0;flex:1;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;"><span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(item.name) + '</span><span class="' + getRarityClass(item.rarity) + '">' + item.rarity + '</span></div><div style="font-size:10px;font-weight:700;color:#6EE7B7;">' + statText + '</div></div>' +
+              '<button type="button" onclick="' + action + '" style="flex-shrink:0;border:none;border-radius:10px;padding:7px 11px;font-size:11px;font-weight:700;cursor:pointer;background:' + (equipped ? 'rgba(16,185,129,0.2)' : '#7C3AED') + ';color:' + (equipped ? '#6EE7B7' : '#fff') + ';">' + (equipped ? 'Equipado' : 'Equipar') + '</button></div>';
           }).join('');
 
       return `
@@ -2216,113 +2052,64 @@
             </div>
             <button type="button" class="pill" style="padding:6px 10px;font-size:10px;" onclick="navigateTo('avatar')">${char ? 'Trocar' : 'Adicionar'}</button>
           </div>
-
           <div class="card" style="background:linear-gradient(180deg,#0B192C,#16243B,#0F172A);border-color:rgba(217,119,6,0.45);display:flex;flex-direction:column;align-items:center;padding:10px;margin-bottom:10px;">
-            <svg viewBox="0 0 180 205" style="width:100%;max-width:220px;height:210px;border-radius:14px;overflow:hidden;">
-              ${heroStageInner}
-            </svg>
+            <svg viewBox="0 0 180 205" style="width:100%;max-width:220px;height:210px;border-radius:14px;overflow:hidden;">${heroStageInner}</svg>
             <div style="display:flex;gap:8px;margin-top:4px;font-size:10px;color:#D4D4D8;flex-wrap:wrap;justify-content:center;">
               <span style="background:#18181B;padding:4px 9px;border-radius:999px;border:1px solid #27272A;">${escapeHtml(armor.name)}</span>
               <span style="background:#18181B;padding:4px 9px;border-radius:999px;border:1px solid #27272A;">${escapeHtml(weapon.name)}</span>
               ${char ? '<label style="background:rgba(139,92,246,0.18);padding:4px 9px;border-radius:999px;border:1px solid rgba(139,92,246,0.45);color:#DDD6FE;cursor:pointer;font-weight:700;">' + (charFullBodyImg ? 'Trocar corpo inteiro' : '+ Vincular corpo inteiro') + '<input type="file" accept="image/*" style="display:none;" onchange="onHeroBodyUploadChange(event)" /></label>' : ''}
             </div>
           </div>
-
           <div class="card" style="padding:10px;margin-bottom:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span class="label" style="margin:0;">Classes</span>
-              <span class="muted" style="font-size:10px;font-weight:700;">${classChars.length} avatar(es)</span>
+              <span class="label" style="margin:0;">Classes</span><span class="muted" style="font-size:10px;font-weight:700;">${classChars.length} avatar(es)</span>
             </div>
             <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none;">
-              ${HERO_CLASSES.map(function(cls) {
-                return '<button type="button" class="pill ' + (activeClass === cls ? 'active' : '') + '" style="flex-shrink:0;padding:5px 10px;font-size:10px;" onclick="state.heroClassFilter=\'' + cls + '\';saveState();render();">' + cls + '</button>';
-              }).join('')}
+              ${HERO_CLASSES.map(function(cls) { return '<button type="button" class="pill ' + (activeClass === cls ? 'active' : '') + '" style="flex-shrink:0;padding:5px 10px;font-size:10px;" onclick="state.heroClassFilter=\'' + cls + '\';saveState();render();">' + cls + '</button>'; }).join('')}
             </div>
             ${classAvatarsHtml}
           </div>
-
           <div class="stats-grid" style="margin-bottom:10px;">
             ${['CON', 'FOC', 'DIS', 'FOR', 'SAB'].map(function(k) {
-              return '<div class="stat-card ' + (bonus[k] > 0 ? 'boosted' : '') + '">' +
-                '<div class="stat-lbl">' + k + '</div>' +
-                '<div class="stat-val">' + (base[k] + bonus[k]) + '</div>' +
-                '<div class="stat-bonus">' + (bonus[k] > 0 ? '+' + bonus[k] : '-') + '</div>' +
-              '</div>';
+              return '<div class="stat-card ' + (bonus[k] > 0 ? 'boosted' : '') + '"><div class="stat-lbl">' + k + '</div><div class="stat-val">' + (base[k] + bonus[k]) + '</div><div class="stat-bonus">' + (bonus[k] > 0 ? '+' + bonus[k] : '-') + '</div></div>';
             }).join('')}
           </div>
-
           <div class="seg-toggle" style="margin-bottom:10px;">
             <button type="button" class="seg-btn ${state.heroTab !== 'armas' ? 'active' : ''}" onclick="state.heroTab='armaduras';saveState();render();">Armaduras</button>
             <button type="button" class="seg-btn ${state.heroTab === 'armas' ? 'active' : ''}" onclick="state.heroTab='armas';saveState();render();">Armas</button>
           </div>
-
           ${state.heroTab === 'armas' && customWeapons.length > 0 ? '<button type="button" class="btn-secondary" style="padding:10px;font-size:12px;margin-bottom:10px;" onclick="navigateTo(\'weapons\')">+ Adicionar Arma</button>' : ''}
-
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            ${heroItemsHtml}
-          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">${heroItemsHtml}</div>
         </div>`;
     }
 
-    // 8. ARMAS (Upload por clique E drag-and-drop com fundo preto #000000 automático)
     function handleWeaponImageFile(file) {
       const statusEl = document.getElementById('wp-upload-status');
       const previewWrap = document.getElementById('wp-preview-wrap');
       const previewImg = document.getElementById('wp-preview-img');
       const placeholder = document.getElementById('wp-drop-placeholder');
-
       if (!file) return;
-      if (statusEl) {
-        statusEl.textContent = 'Convertendo imagem com fundo preto (#000000)...';
-        statusEl.className = 'upload-status';
-      }
-
+      if (statusEl) { statusEl.textContent = 'Convertendo imagem com fundo preto (#000000)...'; statusEl.className = 'upload-status'; }
       processImageWithBlackBg(file, 512, function(err, dataUrl) {
         if (err) {
           pendingWeaponDataUrl = null;
           if (previewWrap) previewWrap.style.display = 'none';
           if (placeholder) placeholder.style.display = 'flex';
-          if (statusEl) {
-            statusEl.textContent = err;
-            statusEl.className = 'upload-status err';
-          }
+          if (statusEl) { statusEl.textContent = err; statusEl.className = 'upload-status err'; }
           return;
         }
         pendingWeaponDataUrl = dataUrl;
         if (previewImg) previewImg.src = dataUrl;
         if (previewWrap) previewWrap.style.display = 'flex';
         if (placeholder) placeholder.style.display = 'none';
-        if (statusEl) {
-          statusEl.textContent = 'Imagem carregada com fundo preto (#000000)!';
-          statusEl.className = 'upload-status ok';
-        }
+        if (statusEl) { statusEl.textContent = 'Imagem carregada com fundo preto (#000000)!'; statusEl.className = 'upload-status ok'; }
       });
     }
 
-    function onWeaponFileChange(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      handleWeaponImageFile(file);
-    }
-
-    function onWeaponDragOver(ev) {
-      ev.preventDefault();
-      const dz = document.getElementById('wp-dropzone');
-      if (dz) dz.classList.add('dragover');
-    }
-
-    function onWeaponDragLeave(ev) {
-      ev.preventDefault();
-      const dz = document.getElementById('wp-dropzone');
-      if (dz) dz.classList.remove('dragover');
-    }
-
-    function onWeaponDrop(ev) {
-      ev.preventDefault();
-      const dz = document.getElementById('wp-dropzone');
-      if (dz) dz.classList.remove('dragover');
-      const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
-      handleWeaponImageFile(file);
-    }
+    function onWeaponFileChange(ev) { handleWeaponImageFile(ev.target.files && ev.target.files[0]); }
+    function onWeaponDragOver(ev) { ev.preventDefault(); const dz = document.getElementById('wp-dropzone'); if (dz) dz.classList.add('dragover'); }
+    function onWeaponDragLeave(ev) { ev.preventDefault(); const dz = document.getElementById('wp-dropzone'); if (dz) dz.classList.remove('dragover'); }
+    function onWeaponDrop(ev) { ev.preventDefault(); const dz = document.getElementById('wp-dropzone'); if (dz) dz.classList.remove('dragover'); handleWeaponImageFile(ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]); }
 
     function submitWeapon(e) {
       e.preventDefault();
@@ -2330,39 +2117,16 @@
       const rarityInput = document.getElementById('wp-rarity');
       const name = nameInput ? nameInput.value.trim() : '';
       const rarity = rarityInput ? rarityInput.value : 'Épico';
-      if (!name) {
-        showToast('Digite o nome da arma.');
-        return;
-      }
+      if (!name) { showToast('Digite o nome da arma.'); return; }
       const stats = {};
       ['FOR', 'CON', 'DIS', 'FOC', 'SAB'].forEach(function(k) {
         const el = document.getElementById('wp-' + k);
         const val = el ? (parseInt(el.value, 10) || 0) : 0;
         if (val > 0) stats[k] = val;
       });
-      const id = 'wp_' + Date.now();
-      const newWeapon = {
-        id: id,
-        name: name,
-        rarity: rarity,
-        stats: stats,
-        isCustom: true,
-        desc: 'Arma personalizada.',
-        imageDataUrl: pendingWeaponDataUrl || null
-      };
-      state.customWeapons.push(newWeapon);
-      if (saveState()) {
-        pendingWeaponDataUrl = null;
-        render();
-        showToast('Arma "' + name + '" salva!');
-      } else {
-        state.customWeapons.pop();
-        const statusEl = document.getElementById('wp-upload-status');
-        if (statusEl) {
-          statusEl.textContent = 'Não foi possível salvar: armazenamento local cheio.';
-          statusEl.className = 'upload-status err';
-        }
-      }
+      state.customWeapons.push({ id: 'wp_' + Date.now(), name: name, rarity: rarity, stats: stats, isCustom: true, desc: 'Arma personalizada.', imageDataUrl: pendingWeaponDataUrl || null });
+      if (saveState()) { pendingWeaponDataUrl = null; render(); showToast('Arma "' + name + '" salva!'); }
+      else { state.customWeapons.pop(); }
     }
 
     function requestDeleteWeapon(id) {
@@ -2370,10 +2134,7 @@
       if (!target) return;
       pendingDeleteWeaponId = id;
       const textEl = document.getElementById('delete-weapon-text');
-      if (textEl) {
-        textEl.textContent = 'Tem certeza que deseja excluir "' + target.name + '"?' +
-          (state.equippedWeaponId === id ? ' Seu herói voltará para "Sem Arma".' : '');
-      }
+      if (textEl) textEl.textContent = 'Tem certeza que deseja excluir "' + target.name + '"?';
       const modal = document.getElementById('delete-weapon-modal');
       if (modal) modal.classList.add('open');
     }
@@ -2404,90 +2165,51 @@
             <h2 style="font-size:17px;font-weight:800;">Armas</h2>
             <span class="badge-pill">${allWeapons.length}</span>
           </div>
-
           <form class="card" style="margin-bottom:14px;" onsubmit="submitWeapon(event)">
-            <div style="margin-bottom:10px;">
-              <label class="label" for="wp-name">Nome da arma</label>
-              <input id="wp-name" class="input" type="text" required placeholder="Ex.: Espada do Vértice" />
-            </div>
-
+            <div style="margin-bottom:10px;"><label class="label" for="wp-name">Nome da arma</label><input id="wp-name" class="input" type="text" required placeholder="Ex.: Espada do Vértice" /></div>
             <div style="margin-bottom:10px;">
               <label class="label" for="wp-rarity">Raridade</label>
               <select id="wp-rarity" class="input">
-                <option value="Comum">Comum</option>
-                <option value="Raro">Raro</option>
-                <option value="Épico" selected>Épico</option>
-                <option value="Lendário">Lendário</option>
-                <option value="Mítica">Mítica</option>
+                <option value="Comum">Comum</option><option value="Raro">Raro</option><option value="Épico" selected>Épico</option><option value="Lendário">Lendário</option><option value="Mítica">Mítica</option>
               </select>
             </div>
-
             <div style="margin-bottom:10px;">
               <span class="label">Bônus de atributos</span>
               <div class="attr-grid-5">
-                ${['FOR', 'CON', 'DIS', 'FOC', 'SAB'].map(function(k) {
-                  return '<div><div style="font-size:9px;font-weight:800;color:#A1A1AA;text-align:center;margin-bottom:3px;">' + k + '</div>' +
-                    '<input id="wp-' + k + '" class="attr-input" type="number" min="0" max="99" value="' + (k === 'FOR' ? 10 : 0) + '" /></div>';
-                }).join('')}
+                ${['FOR', 'CON', 'DIS', 'FOC', 'SAB'].map(function(k) { return '<div><div style="font-size:9px;font-weight:800;color:#A1A1AA;text-align:center;margin-bottom:3px;">' + k + '</div><input id="wp-' + k + '" class="attr-input" type="number" min="0" max="99" value="' + (k === 'FOR' ? 10 : 0) + '" /></div>'; }).join('')}
               </div>
             </div>
-
             <div style="margin-bottom:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
                 <label class="label" style="margin:0;" for="wp-file">Imagem da arma</label>
                 <span class="black-bg-badge">Fundo preto (#000000) aplicado automaticamente</span>
               </div>
-
-              <label id="wp-dropzone" class="upload-dropzone" for="wp-file"
-                ondragover="onWeaponDragOver(event)"
-                ondragleave="onWeaponDragLeave(event)"
-                ondrop="onWeaponDrop(event)">
+              <label id="wp-dropzone" class="upload-dropzone" for="wp-file" ondragover="onWeaponDragOver(event)" ondragleave="onWeaponDragLeave(event)" ondrop="onWeaponDrop(event)">
                 <input id="wp-file" type="file" accept="image/*" style="display:none;" onchange="onWeaponFileChange(event)" />
-
                 <div id="wp-drop-placeholder" style="display:${pendingWeaponDataUrl ? 'none' : 'flex'};flex-direction:column;align-items:center;gap:4px;">
                   <div style="font-size:22px;color:#A855F7;font-weight:800;">↑</div>
                   <div style="font-size:12px;font-weight:700;color:#E4E4E7;">Toque para escolher ou arraste a imagem aqui</div>
                   <div style="font-size:10px;color:#A1A1AA;">PNG, JPG ou WEBP • Centralizado em 512×512</div>
                 </div>
-
                 <div id="wp-preview-wrap" style="display:${pendingWeaponDataUrl ? 'flex' : 'none'};flex-direction:column;align-items:center;gap:6px;">
-                  <div class="upload-preview-box">
-                    <img id="wp-preview-img" src="${pendingWeaponDataUrl || ''}" alt="Prévia da arma" />
-                  </div>
+                  <div class="upload-preview-box"><img id="wp-preview-img" src="${pendingWeaponDataUrl || ''}" alt="Prévia da arma" /></div>
                   <span style="font-size:10px;color:#A1A1AA;">Clique ou arraste outra imagem para trocar</span>
                 </div>
               </label>
-
               <div id="wp-upload-status" class="upload-status"></div>
             </div>
-
             <button type="submit" class="btn-primary">Salvar Arma</button>
           </form>
-
           <span class="label">Suas armas (${allWeapons.length})</span>
           ${allWeapons.length === 0
-            ? '<div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);">' +
-                '<div style="font-size:14px;font-weight:800;margin-bottom:4px;">Nenhuma arma adicionada ainda</div>' +
-                '<p class="muted" style="font-size:11px;margin-bottom:12px;">Use o formulário acima para criar sua primeira arma com fundo preto (#000000).</p>' +
-                '<button type="button" class="btn-secondary" style="padding:9px 12px;font-size:12px;" onclick="document.getElementById(\'wp-name\').focus();">+ Adicionar Arma</button>' +
-              '</div>'
+            ? '<div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);"><div style="font-size:14px;font-weight:800;margin-bottom:4px;">Nenhuma arma adicionada ainda</div><p class="muted" style="font-size:11px;margin-bottom:12px;">Use o formulário acima para criar sua primeira arma com fundo preto (#000000).</p></div>'
             : allWeapons.map(function(w) {
                 const equipped = state.equippedWeaponId === w.id;
                 const statText = Object.keys(w.stats || {}).map(function(k) { return '+' + w.stats[k] + ' ' + k; }).join(' • ') || 'Sem bônus';
                 return '<div class="card" style="padding:10px;display:flex;align-items:center;gap:10px;margin-bottom:8px;border-color:' + (equipped ? '#A855F7' : '#27272A') + ';background:' + (equipped ? 'rgba(139,92,246,0.14)' : '#18181B') + ';">' +
                   '<div class="weapon-thumb ' + (equipped ? 'equipped' : '') + '">' + getWeaponThumbInner(w) + '</div>' +
-                  '<div style="flex:1;min-width:0;">' +
-                    '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">' +
-                      '<span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(w.name) + '</span>' +
-                      '<span class="' + getRarityClass(w.rarity) + '">' + w.rarity + '</span>' +
-                    '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#6EE7B7;">' + statText + '</div>' +
-                  '</div>' +
-                  '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">' +
-                    '<button type="button" onclick="state.equippedWeaponId=\'' + w.id + '\';state.heroTab=\'armas\';saveState();render();showToast(\'' + escapeHtml(w.name) + ' equipada!\');" style="border:none;border-radius:10px;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer;background:' + (equipped ? 'rgba(16,185,129,0.2)' : '#7C3AED') + ';color:' + (equipped ? '#6EE7B7' : '#fff') + ';">' + (equipped ? 'Equipado' : 'Equipar') + '</button>' +
-                    '<button type="button" class="del-btn" onclick="requestDeleteWeapon(\'' + w.id + '\')" title="Excluir">' + getTrashSvg() + '</button>' +
-                  '</div>' +
-                '</div>';
+                  '<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;"><span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(w.name) + '</span><span class="' + getRarityClass(w.rarity) + '">' + w.rarity + '</span></div><div style="font-size:10px;font-weight:700;color:#6EE7B7;">' + statText + '</div></div>' +
+                  '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><button type="button" onclick="state.equippedWeaponId=\'' + w.id + '\';state.heroTab=\'armas\';saveState();render();showToast(\'' + escapeHtml(w.name) + ' equipada!\');" style="border:none;border-radius:10px;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer;background:' + (equipped ? 'rgba(16,185,129,0.2)' : '#7C3AED') + ';color:' + (equipped ? '#6EE7B7' : '#fff') + ';">' + (equipped ? 'Equipado' : 'Equipar') + '</button><button type="button" class="del-btn" onclick="requestDeleteWeapon(\'' + w.id + '\')" title="Excluir">' + getTrashSvg() + '</button></div></div>';
               }).join('')}
         </div>`;
     }
@@ -2495,25 +2217,40 @@
     function render() {
       const c = document.getElementById('screen-container');
       if (!c) return;
-      switch (state.currentScreen) {
-        case 'splash': c.innerHTML = renderSplash(); break;
-        case 'onboarding': c.innerHTML = renderOnboarding(); break;
-        case 'login': c.innerHTML = renderLogin(); break;
-        case 'summary': c.innerHTML = renderSummary(); break;
-        case 'dashboard': c.innerHTML = renderDashboard(); break;
-        case 'history': c.innerHTML = renderHistory(); break;
-        case 'avatar': c.innerHTML = renderAvatar(); break;
-        case 'hero': c.innerHTML = renderHero(); break;
-        case 'weapons': c.innerHTML = renderWeapons(); break;
-        default: c.innerHTML = renderSplash();
+      try {
+        switch (state.currentScreen) {
+          case 'splash': c.innerHTML = renderSplash(); break;
+          case 'onboarding': c.innerHTML = renderOnboarding(); break;
+          case 'login': c.innerHTML = renderLogin(); break;
+          case 'summary': c.innerHTML = renderSummary(); break;
+          case 'dashboard': c.innerHTML = renderDashboard(); break;
+          case 'history': c.innerHTML = renderHistory(); break;
+          case 'avatar': c.innerHTML = renderAvatar(); break;
+          case 'hero': c.innerHTML = renderHero(); break;
+          case 'weapons': c.innerHTML = renderWeapons(); break;
+          default: c.innerHTML = renderAvatar();
+        }
+        updateNavPills();
+      } catch (err) {
+        c.innerHTML = '<div class="card" style="margin-top:20px;border-color:#EF4444;"><h3 style="color:#FCA5A5;margin-bottom:6px;">Erro ao renderizar tela</h3><p class="muted" style="font-size:12px;">' + escapeHtml(err && err.message ? err.message : err) + '</p></div>';
       }
-      updateNavPills();
     }
 
-    window.addEventListener('DOMContentLoaded', function() {
-      loadState();
-      render();
-    });
+    function initApp() {
+      try {
+        loadState();
+        render();
+      } catch (err) {
+        state = createDefaultState();
+        render();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
