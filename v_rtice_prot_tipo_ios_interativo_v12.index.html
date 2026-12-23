@@ -114,7 +114,7 @@
       border: 1px solid #18181B;
     }
 
-    /* Navegação horizontal interna (8 telas) */
+    /* Navegação horizontal interna (9 telas) */
     .frame-nav {
       display: flex;
       align-items: center;
@@ -590,20 +590,23 @@
       box-shadow: 0 0 14px rgba(139, 92, 246, 0.28);
     }
 
-    .avatar-trash-btn {
+    .avatar-card.locked {
+      opacity: 0.62;
+      filter: grayscale(0.45);
+      border-style: dashed;
+    }
+
+    .avatar-lock-badge {
       position: absolute;
       top: 7px;
-      right: 7px;
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      background: rgba(24, 24, 27, 0.92);
-      color: #FCA5A5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      left: 7px;
+      background: rgba(9, 9, 11, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #E9D5FF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
       z-index: 2;
     }
 
@@ -917,6 +920,22 @@
           <label class="label" for="av-weapon">Arma principal</label>
           <input id="av-weapon" class="input" type="text" required placeholder="Ex.: Espada e Escudo" />
         </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <label class="label" for="av-rarity">Raridade</label>
+            <select id="av-rarity" class="input">
+              <option value="Comum">Comum</option>
+              <option value="Raro">Raro</option>
+              <option value="Épico">Épico</option>
+              <option value="Lendário">Lendário</option>
+              <option value="Mítica">Mítica</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="av-unlock-level">Nível p/ desbloquear</label>
+            <input id="av-unlock-level" class="input" type="number" min="1" max="100" value="1" />
+          </div>
+        </div>
         <div style="margin-bottom:12px;">
           <label class="label" for="av-file">Imagem (PNG/JPG)</label>
           <input id="av-file" class="input" type="file" accept="image/*" onchange="onAvatarFileChange(event)" />
@@ -999,6 +1018,23 @@
 
     const NONE_WEAPON = { id: 'none', name: 'Sem Arma', rarity: 'Comum', stats: {}, desc: 'Mãos livres.' };
 
+    const HERO_CLASSES = ['Todas', 'Aventureiro', 'Cavaleiro', 'Mago', 'Paladino', 'Arqueiro'];
+
+    const PRESET_AVATARS = [
+      { id: 'preset_aventureiro', name: 'Aventureiro', role: 'Aventureiro', weapon: 'Espada Curta', rarity: 'Comum', unlockLevel: 1, color: '#94A3B8', isPreset: true },
+      { id: 'preset_exploradora', name: 'Exploradora', role: 'Exploradora', weapon: 'Adaga e Mapa', rarity: 'Comum', unlockLevel: 1, color: '#CBD5E1', isPreset: true },
+      { id: 'preset_guerreiro', name: 'Guerreiro de Aço', role: 'Guerreiro', weapon: 'Espada Longa', rarity: 'Raro', unlockLevel: 5, color: '#38BDF8', isPreset: true },
+      { id: 'preset_arqueira', name: 'Arqueira Ágil', role: 'Arqueira', weapon: 'Arco Composto', rarity: 'Raro', unlockLevel: 5, color: '#0EA5E9', isPreset: true },
+      { id: 'preset_paladino', name: 'Paladino da Luz', role: 'Paladino', weapon: 'Martelo Sagrado', rarity: 'Épico', unlockLevel: 15, color: '#A855F7', isPreset: true },
+      { id: 'preset_mago', name: 'Mago Arcano', role: 'Mago', weapon: 'Cajado Rúnico', rarity: 'Épico', unlockLevel: 15, color: '#9333EA', isPreset: true },
+      { id: 'preset_cavaleiro_vertice', name: 'Cavaleiro do Vértice', role: 'Cavaleiro', weapon: 'Lâmina Astral', rarity: 'Lendário', unlockLevel: 30, color: '#F59E0B', isPreset: true },
+      { id: 'preset_sombra', name: 'Sombra Mística', role: 'Assassino', weapon: 'Lâminas Gêmeas', rarity: 'Lendário', unlockLevel: 30, color: '#D97706', isPreset: true },
+      { id: 'preset_celestial', name: 'Guardião Celestial', role: 'Guardião', weapon: 'Lança Solar', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', isPreset: true },
+      { id: 'preset_soberano', name: 'Soberano da Constância', role: 'Soberano', weapon: 'Cetro do Vértice', rarity: 'Mítica', unlockLevel: 50, color: '#E11D48', isPreset: true },
+      { id: 'preset_titus', name: 'Titus', role: 'Cavaleiro', weapon: 'Espada Dracônica', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', isPreset: true },
+      { id: 'preset_abret', name: 'ABRET', role: 'Mago', weapon: 'Cajado Sagrado', rarity: 'Raro', unlockLevel: 5, color: '#38BDF8', isPreset: true }
+    ];
+
     let pendingAvatarDataUrl = null;
     let pendingAvatarBodyDataUrl = null;
     let pendingWeaponDataUrl = null;
@@ -1024,6 +1060,7 @@
         equippedArmorId: 'steel',
         equippedWeaponId: 'none',
         heroTab: 'armas',
+        heroClassFilter: 'Todas',
         customAvatars: [],
         avatars: [],
         customWeapons: [],
@@ -1066,24 +1103,8 @@
           if (!state.customAvatars.some(function(a) { return a.id === state.selectedAvatarId; })) {
             state.selectedAvatarId = state.customAvatars.length > 0 ? state.customAvatars[0].id : null;
           }
-
-          // Filtra antigas armas padrão
-          const seenWp = {};
-          state.customWeapons = state.customWeapons.filter(function(w) {
-            if (!w || !w.id || seenWp[w.id]) return false;
-            const idLow = String(w.id).toLowerCase();
-            const nameLow = String(w.name || '').trim().toLowerCase();
-            if (idLow === 'none' || REMOVED_DEFAULT_WEAPON_IDS.indexOf(idLow) !== -1) return false;
-            if (REMOVED_DEFAULT_WEAPON_NAMES.indexOf(nameLow) !== -1) return false;
-            seenWp[w.id] = true;
-            return true;
-          });
-
-          if (
-            state.equippedWeaponId !== 'none' &&
-            !state.customWeapons.some(function(w) { return w.id === state.equippedWeaponId; })
-          ) {
-            state.equippedWeaponId = 'none';
+          if (!state.selectedAvatarId || !getAllChars().some(function(a) { return a.id === state.selectedAvatarId; })) {
+            state.selectedAvatarId = PRESET_AVATARS[0].id;
           }
         }
       } catch (e) {
@@ -1177,7 +1198,7 @@
     }
 
     function getAllChars() {
-      return Array.isArray(state.customAvatars) ? state.customAvatars : [];
+      return PRESET_AVATARS.concat(Array.isArray(state.customAvatars) ? state.customAvatars : []);
     }
 
     function getAllWeapons() {
@@ -1256,6 +1277,50 @@
       const src = char ? (char.imageDataUrl || char.img) : null;
       if (src) {
         return '<img src="' + src + '" alt="' + escapeHtml(char.name) + '" />';
+      }
+      if (char && char.isPreset) {
+        const s = size ? Math.round(size * 0.72) : 40;
+        if (char.id === 'preset_titus') {
+          return '<svg viewBox="0 0 64 64" width="' + s + '" height="' + s + '" xmlns="http://www.w3.org/2000/svg">' +
+            '<rect width="64" height="64" rx="14" fill="#0B192C"/>' +
+            '<path d="M18 22 C12 16 12 8 17 5 C19 10 21 15 24 18 Z" fill="#F59E0B" stroke="#09090B" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M46 22 C52 16 52 8 47 5 C45 10 43 15 40 18 Z" fill="#F59E0B" stroke="#09090B" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M14 34 L4 22 L11 26 L6 30 L14 36 Z" fill="#FBBF24" stroke="#09090B" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M50 34 L60 22 L53 26 L58 30 L50 36 Z" fill="#FBBF24" stroke="#09090B" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M16 32 C16 18 23 13 32 13 C41 13 48 18 48 32 L46 46 L32 54 L18 46 Z" fill="#2563EB" stroke="#09090B" stroke-width="2.2"/>' +
+            '<path d="M18 28 L32 22 L46 28 L45 45 L32 52 L19 45 Z" fill="#CBD5E1" stroke="#09090B" stroke-width="1.8"/>' +
+            '<path d="M22 33 H42 L40 40 L32 42 L24 40 Z" fill="#09090B"/>' +
+            '<rect x="27" y="34" width="3" height="6" rx="1" fill="#CBD5E1"/>' +
+            '<rect x="34" y="34" width="3" height="6" rx="1" fill="#CBD5E1"/>' +
+            '<path d="M24 25 L32 21 L40 25 L32 29 Z" fill="#F59E0B" stroke="#09090B" stroke-width="1.4"/>' +
+            '<circle cx="15" cy="34" r="3" fill="#F59E0B" stroke="#09090B" stroke-width="1.4"/>' +
+            '<circle cx="49" cy="34" r="3" fill="#F59E0B" stroke="#09090B" stroke-width="1.4"/>' +
+            '</svg>';
+        }
+        if (char.id === 'preset_abret') {
+          return '<svg viewBox="0 0 64 64" width="' + s + '" height="' + s + '" xmlns="http://www.w3.org/2000/svg">' +
+            '<rect width="64" height="64" rx="14" fill="#18181B"/>' +
+            '<path d="M12 48 C10 24 18 10 32 10 C46 10 54 24 52 48 L48 56 H16 Z" fill="#F8FAFC" stroke="#09090B" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<path d="M16 44 C15 26 21 15 32 15 C43 15 49 26 48 44 Z" fill="#991B1B" stroke="#09090B" stroke-width="1.6"/>' +
+            '<path d="M30 10 H34 V20 H30 Z M26 13 H38 V17 H26 Z" fill="#B91C1C" stroke="#D97706" stroke-width="0.9"/>' +
+            '<rect x="19" y="24" width="26" height="22" rx="9" fill="#FDE6D2" stroke="#09090B" stroke-width="1.6"/>' +
+            '<path d="M19 30 C21 20 28 19 32 24 C36 19 43 20 45 30 C41 25 36 25 32 28 C28 25 23 25 19 30 Z" fill="#18181B"/>' +
+            '<rect x="22" y="32" width="8" height="5" rx="1.2" fill="rgba(255,255,255,0.25)" stroke="#09090B" stroke-width="1.5"/>' +
+            '<rect x="34" y="32" width="8" height="5" rx="1.2" fill="rgba(255,255,255,0.25)" stroke="#09090B" stroke-width="1.5"/>' +
+            '<line x1="30" y1="34" x2="34" y2="34" stroke="#09090B" stroke-width="1.5"/>' +
+            '<circle cx="26" cy="34.5" r="1.3" fill="#09090B"/>' +
+            '<circle cx="38" cy="34.5" r="1.3" fill="#09090B"/>' +
+            '<path d="M29 41 Q32 43 36 40.5" fill="none" stroke="#09090B" stroke-width="1.5" stroke-linecap="round"/>' +
+            '<path d="M14 54 C14 48 19 46 24 46 H40 C45 46 50 48 50 54 Z" fill="#F59E0B" stroke="#09090B" stroke-width="1.8"/>' +
+            '<rect x="25" y="47" width="14" height="9" fill="#F8FAFC" stroke="#09090B" stroke-width="1.4"/>' +
+            '<path d="M31 48 H33 V55 H31 Z M28.5 50.5 H35.5 V52.5 H28.5 Z" fill="#B91C1C"/>' +
+            '</svg>';
+        }
+        const c = char.color || '#A855F7';
+        return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none">' +
+          '<circle cx="12" cy="8" r="4" fill="' + c + '" fill-opacity="0.28" stroke="' + c + '" stroke-width="1.8"/>' +
+          '<path d="M4.5 20c0-3.8 3.4-6.2 7.5-6.2s7.5 2.4 7.5 6.2" fill="' + c + '" fill-opacity="0.16" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>' +
+          '</svg>';
       }
       return getPlaceholderAvatarSvg(size ? Math.round(size * 0.65) : 34);
     }
@@ -1748,7 +1813,7 @@
         </div>`;
     }
 
-    // 6. AVATAR (Sem personagens padrão)
+    // 6. AVATAR
     function openAvatarModal() {
       pendingAvatarDataUrl = null;
       pendingAvatarBodyDataUrl = null;
@@ -1841,6 +1906,10 @@
       const name = document.getElementById('av-name').value.trim();
       const role = document.getElementById('av-role').value.trim();
       const weapon = document.getElementById('av-weapon').value.trim();
+      const rarityEl = document.getElementById('av-rarity');
+      const unlockEl = document.getElementById('av-unlock-level');
+      const rarity = rarityEl ? rarityEl.value : 'Comum';
+      const unlockLevel = unlockEl ? Math.max(1, Math.min(100, parseInt(unlockEl.value, 10) || 1)) : 1;
       if (!name) return;
       const id = 'av_' + Date.now();
       state.customAvatars.push({
@@ -1848,12 +1917,16 @@
         name: name,
         role: role,
         weapon: weapon,
+        rarity: rarity,
+        unlockLevel: unlockLevel,
         isCustom: true,
         imageDataUrl: pendingAvatarDataUrl || null,
         fullBodyDataUrl: pendingAvatarBodyDataUrl || null
       });
       state.avatars = state.customAvatars;
-      state.selectedAvatarId = id;
+      if (getLevelInfo(state.totalXp).level >= unlockLevel) {
+        state.selectedAvatarId = id;
+      }
       pendingAvatarDataUrl = null;
       pendingAvatarBodyDataUrl = null;
       if (saveState()) {
@@ -1907,6 +1980,7 @@
     function renderAvatar() {
       const chars = getAllChars();
       const selected = getCharById(state.selectedAvatarId);
+      const userLevel = getLevelInfo(state.totalXp).level;
       if (chars.length === 0) {
         return `
           <div class="screen">
@@ -1937,23 +2011,36 @@
             <div style="display:flex;align-items:center;gap:12px;">
               <div class="avatar-thumb">${renderAvatarContent(selected)}</div>
               <div style="flex:1;min-width:0;">
-                <div style="font-size:15px;font-weight:800;">${escapeHtml(selected.name)}</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span style="font-size:15px;font-weight:800;">${escapeHtml(selected.name)}</span>
+                  <span class="${getRarityClass(selected.rarity || 'Comum')}">${escapeHtml(selected.rarity || 'Comum')}</span>
+                </div>
                 <div class="muted" style="font-size:11px;margin-top:2px;">${escapeHtml(selected.role)} • ${escapeHtml(selected.weapon)}</div>
               </div>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
               <button type="button" class="btn-secondary" style="flex:1;padding:8px 10px;font-size:11px;" onclick="navigateTo('hero')">Ver Corpo Inteiro</button>
-              <button type="button" class="btn-danger" style="padding:8px 11px;font-size:11px;" onclick="requestDeleteAvatar(event, '${selected.id}')">${getTrashSvg()} Excluir</button>
+              ${selected.isPreset ? '' : '<button type="button" class="btn-danger" style="padding:8px 11px;font-size:11px;" onclick="requestDeleteAvatar(event, \'' + selected.id + '\')">' + getTrashSvg() + ' Excluir</button>'}
             </div>
           </div>
 
           <div class="avatar-grid">
             ${chars.map(function(c) {
-              return '<div class="avatar-card ' + (state.selectedAvatarId === c.id ? 'selected' : '') + '" onclick="state.selectedAvatarId=\'' + c.id + '\';saveState();render();showToast(\'' + escapeHtml(c.name) + ' equipado!\');">' +
-                '<button type="button" class="avatar-trash-btn" title="Excluir ' + escapeHtml(c.name) + '" onclick="requestDeleteAvatar(event, \'' + c.id + '\')">' + getTrashSvg() + '</button>' +
+              const reqLvl = Number(c.unlockLevel) || 1;
+              const locked = userLevel < reqLvl;
+              const rarity = c.rarity || 'Comum';
+              const clickAction = locked
+                ? "showToast('Desbloqueia no Nível " + reqLvl + " (você está no Nível " + userLevel + ")!');"
+                : "state.selectedAvatarId='" + c.id + "';saveState();render();showToast('" + escapeHtml(c.name) + " equipado!');";
+              return '<div class="avatar-card ' + (state.selectedAvatarId === c.id ? 'selected ' : '') + (locked ? 'locked' : '') + '" onclick="' + clickAction + '">' +
+                (locked ? '<span class="avatar-lock-badge">🔒 Nv ' + reqLvl + '</span>' : '<span class="avatar-lock-badge" style="border-color:rgba(16,185,129,0.45);color:#6EE7B7;">Nv ' + reqLvl + '</span>') +
+                (c.isPreset ? '' : '<button type="button" class="avatar-trash-btn" title="Excluir ' + escapeHtml(c.name) + '" onclick="requestDeleteAvatar(event, \'' + c.id + '\')">' + getTrashSvg() + '</button>') +
                 '<div class="avatar-thumb">' + renderAvatarContent(c) + '</div>' +
                 '<div style="font-size:11px;font-weight:800;line-height:1.2;">' + escapeHtml(c.name) + '</div>' +
-                '<div class="muted" style="font-size:10px;">' + escapeHtml(c.role) + '</div>' +
+                '<div style="display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap;">' +
+                  '<span class="' + getRarityClass(rarity) + '">' + escapeHtml(rarity) + '</span>' +
+                '</div>' +
+                '<div class="muted" style="font-size:10px;">' + (locked ? 'Desbloqueia no Nível ' + reqLvl : escapeHtml(c.role)) + '</div>' +
               '</div>';
             }).join('')}
             <div class="avatar-card" style="border-style:dashed;justify-content:center;min-height:132px;" onclick="openAvatarModal()">
@@ -1994,6 +2081,36 @@
       const bonus = { CON: 0, FOC: 0, DIS: 0, FOR: 0, SAB: 0 };
       Object.keys(armor.stats || {}).forEach(function(k) { bonus[k] += armor.stats[k]; });
       Object.keys(weapon.stats || {}).forEach(function(k) { bonus[k] += weapon.stats[k]; });
+
+      const userLevel = getLevelInfo(state.totalXp).level;
+      const activeClass = state.heroClassFilter || 'Todas';
+      const allChars = getAllChars();
+      const classChars = activeClass === 'Todas'
+        ? allChars
+        : allChars.filter(function(c) {
+            const role = String(c.role || '').toLowerCase();
+            if (activeClass === 'Arqueiro') return role.indexOf('arqueir') !== -1;
+            return role.indexOf(activeClass.toLowerCase()) !== -1;
+          });
+
+      const classAvatarsHtml = classChars.length === 0
+        ? '<div class="muted" style="font-size:11px;text-align:center;padding:10px 6px;">Nenhum avatar da classe ' + escapeHtml(activeClass) + ' ainda.</div>'
+        : '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;">' +
+            classChars.map(function(c) {
+              const reqLvl = Number(c.unlockLevel) || 1;
+              const locked = userLevel < reqLvl;
+              const selected = state.selectedAvatarId === c.id;
+              const clickAction = locked
+                ? "showToast('Desbloqueia no Nível " + reqLvl + " (você está no Nível " + userLevel + ")!');"
+                : "state.selectedAvatarId='" + c.id + "';saveState();render();showToast('" + escapeHtml(c.name) + " equipado!');";
+              return '<div onclick="' + clickAction + '" style="flex-shrink:0;width:82px;background:' + (selected ? 'rgba(139,92,246,0.2)' : '#18181B') + ';border:1px solid ' + (selected ? '#A855F7' : '#27272A') + ';border-radius:12px;padding:7px 5px;text-align:center;cursor:pointer;position:relative;' + (locked ? 'opacity:0.6;filter:grayscale(0.45);border-style:dashed;' : '') + '">' +
+                (locked ? '<span style="position:absolute;top:4px;right:4px;font-size:9px;">🔒</span>' : '') +
+                '<div class="avatar-thumb" style="width:44px;height:44px;margin:0 auto 4px;">' + renderAvatarContent(c, 42) + '</div>' +
+                '<div style="font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(c.name) + '</div>' +
+                '<div class="muted" style="font-size:9px;">' + (locked ? 'Nv ' + reqLvl : escapeHtml(c.rarity || 'Comum')) + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
 
       const bodyColor = armor.color || '#3F3F46';
       const heroName = char ? char.name : 'Sem Avatar';
@@ -2105,6 +2222,19 @@
               <span style="background:#18181B;padding:4px 9px;border-radius:999px;border:1px solid #27272A;">${escapeHtml(weapon.name)}</span>
               ${char ? '<label style="background:rgba(139,92,246,0.18);padding:4px 9px;border-radius:999px;border:1px solid rgba(139,92,246,0.45);color:#DDD6FE;cursor:pointer;font-weight:700;">' + (charFullBodyImg ? 'Trocar corpo inteiro' : '+ Vincular corpo inteiro') + '<input type="file" accept="image/*" style="display:none;" onchange="onHeroBodyUploadChange(event)" /></label>' : ''}
             </div>
+          </div>
+
+          <div class="card" style="padding:10px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="label" style="margin:0;">Classes</span>
+              <span class="muted" style="font-size:10px;font-weight:700;">${classChars.length} avatar(es)</span>
+            </div>
+            <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none;">
+              ${HERO_CLASSES.map(function(cls) {
+                return '<button type="button" class="pill ' + (activeClass === cls ? 'active' : '') + '" style="flex-shrink:0;padding:5px 10px;font-size:10px;" onclick="state.heroClassFilter=\'' + cls + '\';saveState();render();">' + cls + '</button>';
+              }).join('')}
+            </div>
+            ${classAvatarsHtml}
           </div>
 
           <div class="stats-grid" style="margin-bottom:10px;">
