@@ -19,7 +19,7 @@
       --danger: #EF4444;
     }
 
-    * {
+* {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -1149,8 +1149,8 @@
       { id: 'preset_cavaleiro_vertice', name: 'Cavaleiro do Vértice', role: 'Cavaleiro', weapon: 'Lâmina Astral', rarity: 'Lendário', unlockLevel: 30, color: '#F59E0B', isPreset: true },
       { id: 'preset_sombra', name: 'Sombra Mística', role: 'Assassino', weapon: 'Lâminas Gêmeas', rarity: 'Lendário', unlockLevel: 30, color: '#D97706', isPreset: true },
       { id: 'preset_celestial', name: 'Guardião Celestial', role: 'Guardião', weapon: 'Lança Solar', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', isPreset: true },
-      { id: 'preset_Tremor', name: 'Soberano da Constância', role: 'Soberano', weapon: 'Cetro do Vértice', rarity: 'Mítica', unlockLevel: 50, color: '#E11D48', img: 'TREMOR.jpeg' isPreset: true },
-      { id: 'preset_titus', name: 'Titus', role: 'Cavaleiro', weapon: 'Espada Dracônica', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', img: 'TITUS.jpeg', isPreset: true },
+      { id: 'preset_Tremor', name: 'Soberano da Constância', role: 'Soberano', weapon: 'Cetro do Vértice', rarity: 'Mítica', unlockLevel: 50, color: '#E11D48', img: 'TREMOR.jpeg', isPreset: true },
+      { id: 'preset_titus', name: 'Titus', role: 'Cavaleiro', weapon: 'Espada Dracônica', rarity: 'Mítica', unlockLevel: 50, color: '#2563EB', img: 'TITUS.jpeg', isPreset: true }
     ];
 
     const PRESET_PETS = [
@@ -2151,38 +2151,46 @@
             </button>
           </div>
 
-          <div class="card" style="margin-bottom:12px;border-color:rgba(168,85,247,0.45);background:linear-gradient(180deg, rgba(139,92,246,0.12), #18181B);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span class="label" style="margin:0;color:#DDD6FE;">Prévia dos Avatares (${chars.length})</span>
-              <span style="font-size:10px;color:#A1A1AA;">Clique para testar</span>
+          ${chars.length === 0 ? `
+            <div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);margin-bottom:12px;">
+              <div style="font-size:14px;font-weight:800;margin-bottom:4px;">Nenhum avatar adicionado ainda</div>
+              <p class="muted" style="font-size:11px;margin-bottom:12px;">Os avatares padrão foram removidos. Adicione seus próprios personagens abaixo.</p>
+              <button type="button" class="btn-primary" style="padding:10px 14px;font-size:12px;" onclick="openAvatarModal()">+ Adicionar Avatar</button>
             </div>
-            <div class="preview-strip">
-              ${chars.map(function(c) {
-                const active = state.selectedAvatarId === c.id;
-                return '<div class="preview-chip ' + (active ? 'active' : '') + '" onclick="state.selectedAvatarId=\'' + c.id + '\';saveState();render();showToast(\'' + escapeHtml(c.name) + ' em prévia!\');">' +
-                  '<div class="preview-chip-img-wrap">' + renderAvatarContent(c, 42) + '</div>' +
-                  '<span class="preview-chip-name">' + escapeHtml(c.name) + '</span>' +
-                '</div>';
-              }).join('')}
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom:12px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div class="avatar-thumb" style="width:78px;height:78px;">${renderAvatarContent(selected, 78)}</div>
-              <div style="flex:1;min-width:0;">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span style="font-size:16px;font-weight:900;">${escapeHtml(selected.name)}</span>
-                  <span class="${getRarityClass(selected.rarity || 'Comum')}">${escapeHtml(selected.rarity || 'Comum')}</span>
-                </div>
-                <div class="muted" style="font-size:11px;margin-top:3px;">${escapeHtml(selected.role)} • ${escapeHtml(selected.weapon)}</div>
+          ` : `
+            <div class="card" style="margin-bottom:12px;border-color:rgba(168,85,247,0.45);background:linear-gradient(180deg, rgba(139,92,246,0.12), #18181B);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="label" style="margin:0;color:#DDD6FE;">Prévia dos Avatares (${chars.length})</span>
+                <span style="font-size:10px;color:#A1A1AA;">Clique para testar</span>
+              </div>
+              <div class="preview-strip">
+                ${chars.map(function(c) {
+                  const active = state.selectedAvatarId === c.id;
+                  return '<div class="preview-chip ' + (active ? 'active' : '') + '" onclick="state.selectedAvatarId=\'' + c.id + '\';saveState();render();showToast(\'' + escapeHtml(c.name) + ' em prévia!\');">' +
+                    '<div class="preview-chip-img-wrap">' + renderAvatarContent(c, 42) + '</div>' +
+                    '<span class="preview-chip-name">' + escapeHtml(c.name) + '</span>' +
+                  '</div>';
+                }).join('')}
               </div>
             </div>
-            <div style="display:flex;gap:8px;margin-top:10px;">
-              <button type="button" class="btn-secondary" style="flex:1;padding:8px 10px;font-size:11px;" onclick="navigateTo('hero')">Ver Corpo Inteiro</button>
-              ${selected.isPreset ? '' : '<button type="button" class="btn-danger" style="padding:8px 11px;font-size:11px;" onclick="requestDeleteAvatar(event, \'' + selected.id + '\')">' + getTrashSvg() + ' Excluir</button>'}
+
+            <div class="card" style="margin-bottom:12px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="avatar-thumb" style="width:78px;height:78px;">${renderAvatarContent(selected, 78)}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:16px;font-weight:900;">${escapeHtml(selected.name)}</span>
+                    <span class="${getRarityClass(selected.rarity || 'Comum')}">${escapeHtml(selected.rarity || 'Comum')}</span>
+                  </div>
+                  <div class="muted" style="font-size:11px;margin-top:3px;">${escapeHtml(selected.role)} • ${escapeHtml(selected.weapon)}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button type="button" class="btn-secondary" style="flex:1;padding:8px 10px;font-size:11px;" onclick="navigateTo('hero')">Ver Corpo Inteiro</button>
+                <button type="button" class="btn-danger" style="padding:8px 11px;font-size:11px;" onclick="requestDeleteAvatar(event, '${selected.id}')">${getTrashSvg()} Excluir</button>
+              </div>
             </div>
-          </div>
+          `}
 
           <div class="avatar-grid">
             ${chars.map(function(c) {
@@ -2194,7 +2202,7 @@
                 : "state.selectedAvatarId='" + c.id + "';saveState();render();showToast('" + escapeHtml(c.name) + " equipado!');";
               return '<div class="avatar-card ' + (state.selectedAvatarId === c.id ? 'selected ' : '') + (locked ? 'locked' : '') + '" onclick="' + clickAction + '">' +
                 (locked ? '<span class="avatar-lock-badge">🔒 Nv ' + reqLvl + '</span>' : '<span class="avatar-lock-badge" style="border-color:rgba(16,185,129,0.45);color:#6EE7B7;">Nv ' + reqLvl + '</span>') +
-                (c.isPreset ? '' : '<button type="button" class="avatar-trash-btn" title="Excluir ' + escapeHtml(c.name) + '" onclick="requestDeleteAvatar(event, \'' + c.id + '\')">' + getTrashSvg() + '</button>') +
+                '<button type="button" class="avatar-trash-btn" title="Excluir ' + escapeHtml(c.name) + '" onclick="requestDeleteAvatar(event, \'' + c.id + '\')">' + getTrashSvg() + '</button>' +
                 '<div class="avatar-thumb">' + renderAvatarContent(c, 64) + '</div>' +
                 '<div style="font-size:11px;font-weight:800;line-height:1.2;">' + escapeHtml(c.name) + '</div>' +
                 '<div style="display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap;">' +
