@@ -114,7 +114,7 @@
       border: 1px solid #18181B;
     }
 
-    /* Navegação horizontal interna (10 telas) */
+    /* Navegação horizontal superior (10 telas) */
     .frame-nav {
       display: flex;
       align-items: center;
@@ -255,8 +255,9 @@
     /* Área de conteúdo da tela */
     .screen-container {
       flex: 1;
+      min-width: 0;
       overflow-y: auto;
-      padding: 12px 16px 24px;
+      padding: 12px 14px 24px;
       scrollbar-width: none;
     }
 
@@ -563,6 +564,69 @@
       flex-shrink: 0;
     }
 
+    /* Prévia dos Avatares Selecionados */
+    .preview-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 6px;
+      scrollbar-width: none;
+    }
+
+    .preview-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preview-chip {
+      flex-shrink: 0;
+      width: 68px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .preview-chip.active {
+      border-color: var(--purple-bright);
+      background: rgba(139, 92, 246, 0.22);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.35);
+    }
+
+    .preview-chip-img-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0E0C16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-chip-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-chip-name {
+      font-size: 9px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
     /* Grade de Avatares */
     .avatar-grid {
       display: grid;
@@ -632,69 +696,6 @@
       color: #fff;
     }
 
-    /* Prévia dos Avatares e Pets Selecionados */
-    .preview-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 4px 0 6px;
-      scrollbar-width: none;
-    }
-
-    .preview-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .preview-chip {
-      flex-shrink: 0;
-      width: 68px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px 4px;
-      text-align: center;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.15s ease;
-    }
-
-    .preview-chip.active {
-      border-color: var(--purple-bright);
-      background: rgba(139, 92, 246, 0.22);
-      box-shadow: 0 0 10px rgba(139, 92, 246, 0.35);
-    }
-
-    .preview-chip-img-wrap {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #0E0C16;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .preview-chip-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .preview-chip-name {
-      font-size: 9px;
-      font-weight: 800;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      width: 100%;
-    }
-
     .avatar-thumb {
       width: 68px;
       height: 68px;
@@ -712,6 +713,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .avatar-btn-mini {
@@ -922,7 +924,7 @@
 
   <!-- Barra utilitária externa -->
   <div class="top-utility">
-    <span class="brand-tag">VÉRTICE • PROTÓTIPO iOS</span>
+    <span class="brand-tag">VÉRTICE • PROTÓTIPO iOS v12</span>
     <button type="button" class="reset-btn" onclick="openResetModal()">Resetar App</button>
   </div>
 
@@ -933,19 +935,6 @@
       <div class="dynamic-island"></div>
       <span>5G • 100%</span>
     </div>
-    <!-- Navegação superior interna (10 telas) -->
-    <nav class="frame-nav" aria-label="Navegação do protótipo">
-      <button type="button" class="nav-pill" data-nav="splash" onclick="navigateTo('splash')">Início</button>
-      <button type="button" class="nav-pill" data-nav="onboarding" onclick="navigateTo('onboarding')">Perguntas</button>
-      <button type="button" class="nav-pill" data-nav="login" onclick="navigateTo('login')">Login</button>
-      <button type="button" class="nav-pill" data-nav="summary" onclick="navigateTo('summary')">Plano</button>
-      <button type="button" class="nav-pill" data-nav="dashboard" onclick="navigateTo('dashboard')">Metas</button>
-      <button type="button" class="nav-pill" data-nav="history" onclick="navigateTo('history')">Histórico</button>
-      <button type="button" class="nav-pill" data-nav="avatar" onclick="navigateTo('avatar')">Avatar</button>
-      <button type="button" class="nav-pill" data-nav="pets" onclick="navigateTo('pets')">Pets</button>
-      <button type="button" class="nav-pill" data-nav="hero" onclick="navigateTo('hero')">Herói</button>
-      <button type="button" class="nav-pill" data-nav="weapons" onclick="navigateTo('weapons')">Armas</button>
-    </nav>
 
     <!-- Push Notification simulada -->
     <div id="push-banner" class="push-banner">
@@ -974,7 +963,7 @@
     <div id="reset-modal" class="modal-backdrop">
       <div class="modal-box" style="border-color:rgba(239,68,68,0.65);">
         <h3 style="font-size:16px;font-weight:800;margin-bottom:8px;">Resetar aplicativo?</h3>
-        <p class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;">Isso apagará seus dados salvos no navegador (metas, XP, streak, avatares e armas personalizadas) e voltará para a tela inicial.</p>
+        <p class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;">Isso apagará seus dados salvos no navegador (metas, XP, streak, avatares e armas personalizadas) e voltará ao estado inicial.</p>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn-secondary" style="flex:1;" onclick="closeResetModal()">Cancelar</button>
           <button type="button" class="btn-danger" style="flex:1;padding:11px;font-size:13px;" onclick="confirmResetApp()">Resetar</button>
@@ -1116,6 +1105,20 @@
       </div>
     </div>
 
+    <!-- Navegação superior interna (10 telas) -->
+    <nav class="frame-nav" aria-label="Navegação do protótipo">
+      <button type="button" class="nav-pill" data-nav="splash" onclick="navigateTo('splash')">Início</button>
+      <button type="button" class="nav-pill" data-nav="onboarding" onclick="navigateTo('onboarding')">Perguntas</button>
+      <button type="button" class="nav-pill" data-nav="login" onclick="navigateTo('login')">Login</button>
+      <button type="button" class="nav-pill" data-nav="summary" onclick="navigateTo('summary')">Plano</button>
+      <button type="button" class="nav-pill" data-nav="dashboard" onclick="navigateTo('dashboard')">Metas</button>
+      <button type="button" class="nav-pill" data-nav="history" onclick="navigateTo('history')">Histórico</button>
+      <button type="button" class="nav-pill" data-nav="avatar" onclick="navigateTo('avatar')">Avatar</button>
+      <button type="button" class="nav-pill" data-nav="pets" onclick="navigateTo('pets')">Pets</button>
+      <button type="button" class="nav-pill" data-nav="hero" onclick="navigateTo('hero')">Herói</button>
+      <button type="button" class="nav-pill" data-nav="weapons" onclick="navigateTo('weapons')">Armas</button>
+    </nav>
+
     <!-- Conteúdo dinâmico das telas -->
     <div id="screen-container" class="screen-container"></div>
 
@@ -1127,20 +1130,11 @@
 
   <script>
     const STORAGE_KEY = 'vertice_app_state_v12';
-    const BASE_DATE = new Date(2026, 11, 17); // 17 de dez. de 2026
+    const BASE_DATE = new Date(2026, 11, 17);
 
     const FOCUS_OPTIONS = ['Saúde e Corpo', 'Foco e Estudos', 'Disciplina Total', 'Energia e Sono'];
     const OBSTACLE_OPTIONS = ['Falta de constância', 'Procrastinação', 'Distrações no celular', 'Falta de planejamento'];
     const DURATION_PRESETS = [7, 21, 30, 66, 90, 365];
-
-    const REMOVED_DEFAULT_AVATAR_IDS = [
-      'red_tough_armor', 'dual_sword_wielder', 'fire_warrior', 'green_mage',
-      'strong_soldier', 'dark_bandit', 'old_magician', 'armored_soldier'
-    ];
-    const REMOVED_DEFAULT_AVATAR_NAMES = [
-      'red tough armor', 'dual sword wielder', 'fire warrior', 'green mage outfit 1',
-      'strong soldier', 'dark bandit', 'old magician', 'armored soldier'
-    ];
 
     const ARMORS = [
       { id: 'none', name: 'Sem Armadura', rarity: 'Comum', color: '#3F3F46', stats: {}, desc: 'Visual básico de treino.' },
@@ -1168,11 +1162,16 @@
     ];
 
     const PRESET_PETS = [
-  { id: 'preset_Aether', name: 'Aether', species: 'Raposa', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', img: 'AETHER.jpeg', isPreset: true },
-  { id: 'preset_Nyx', name: 'Nyx', species: 'Morcego', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', img: 'NYX.jpeg', isPreset: true },
-  { id: 'preset_Valkor', name: 'Valkor', species: 'coruja', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', img: 'VALKOR.jpeg', isPreset: true },
-];
+      { id: 'preset_Aether', name: 'Aether', species: 'Raposa', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', img: 'AETHER.jpeg', isPreset: true },
+      { id: 'preset_Nyx', name: 'Nyx', species: 'Morcego', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', img: 'NYX.jpeg', isPreset: true },
+      { id: 'preset_Valkor', name: 'Valkor', species: 'Coruja', rarity: 'Mítica', unlockLevel: 50, color: '#F43F5E', img: 'VALKOR.jpeg', isPreset: true }
+    ];
 
+    const PRESET_WEAPONS = [
+      { id: 'preset_wp_1', name: 'Lâmina do Eclipse', rarity: 'Mítica', stats: { FOR: 22, FOC: 12, DIS: 10 }, desc: 'Forjada no vazio entre a lua e o sol.', img: 'LAMINA_ECLIPSE.jpeg', isPreset: true },
+      { id: 'preset_wp_2', name: 'Cetro da Eternidade', rarity: 'Mítica', stats: { SAB: 24, FOC: 16, CON: 8 }, desc: 'Canaliza a energia pura da constância.', img: 'CETRO_ETERNIDADE.jpeg', isPreset: true },
+      { id: 'preset_wp_3', name: 'Arco Celestial', rarity: 'Mítica', stats: { DIS: 20, FOR: 15, SAB: 12 }, desc: 'Dispara flechas de luz estelar.', img: 'ARCO_CELESTIAL.jpeg', isPreset: true }
+    ];
     let pendingAvatarDataUrl = null;
     let pendingAvatarBodyDataUrl = null;
     let pendingPetDataUrl = null;
@@ -1185,7 +1184,7 @@
 
     function createDefaultState() {
       return {
-        currentScreen: 'splash',
+        currentScreen: 'avatar',
         name: 'Desafiante',
         focus: 'Saúde e Corpo',
         obstacle: 'Falta de constância',
@@ -1198,7 +1197,7 @@
         reminderEnabled: true,
         reminderTime: '09:00',
         selectedAvatarId: PRESET_AVATARS[0].id,
-        selectedPetId: 'pet_fox',
+        selectedPetId: PRESET_PETS[0].id,
         equippedArmorId: 'steel',
         equippedWeaponId: 'none',
         heroTab: 'armas',
@@ -1218,6 +1217,26 @@
 
     let state = createDefaultState();
 
+    // Gera SVG data URI de fallback elegante quando o arquivo local .jpeg não carrega na prévia
+    function makeFallbackSvgDataUri(name, color) {
+      const safeName = String(name || 'AV').trim();
+      const initials = safeName.slice(0, 2).toUpperCase();
+      const bg = color || '#8B5CF6';
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+        '<defs>' +
+        '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="' + bg + '"/>' +
+        '<stop offset="100%" stop-color="#18181B"/>' +
+        '</linearGradient>' +
+        '</defs>' +
+        '<rect width="120" height="120" rx="24" fill="url(#g)"/>' +
+        '<circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3"/>' +
+        '<text x="60" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-size="38" font-weight="900" fill="#FFFFFF">' + initials + '</text>' +
+        '</svg>';
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1230,24 +1249,11 @@
           if (!Array.isArray(state.customPets)) state.customPets = [];
           if (!Array.isArray(state.customWeapons)) state.customWeapons = [];
           if (!Array.isArray(state.history)) state.history = [];
-          const combined = state.customAvatars.concat(Array.isArray(state.avatars) ? state.avatars : []);
-          const seenAv = {};
-          state.customAvatars = combined.filter(function(a) {
-            if (!a || !a.id || seenAv[a.id]) return false;
-            const idLow = String(a.id).toLowerCase();
-            const nameLow = String(a.name || '').trim().toLowerCase();
-            if (REMOVED_DEFAULT_AVATAR_IDS.indexOf(idLow) !== -1) return false;
-            if (REMOVED_DEFAULT_AVATAR_NAMES.indexOf(nameLow) !== -1) return false;
-            seenAv[a.id] = true;
-            return true;
-          });
-          state.avatars = state.customAvatars;
-
           if (!state.selectedAvatarId || !getAllChars().some(function(a) { return a.id === state.selectedAvatarId; })) {
             state.selectedAvatarId = PRESET_AVATARS[0].id;
           }
           if (!state.selectedPetId || !getAllPets().some(function(p) { return p.id === state.selectedPetId; })) {
-            state.selectedPetId = 'pet_fox';
+            state.selectedPetId = PRESET_PETS[0].id;
           }
         }
       } catch (e) {
@@ -1260,7 +1266,6 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         return true;
       } catch (e) {
-        showToast('Erro ao salvar: espaço do navegador cheio.');
         return false;
       }
     }
@@ -1355,7 +1360,7 @@
     }
 
     function getAllWeapons() {
-      return Array.isArray(state.customWeapons) ? state.customWeapons : [];
+      return PRESET_WEAPONS.concat(Array.isArray(state.customWeapons) ? state.customWeapons : []);
     }
 
     function getCharById(id) {
@@ -1428,7 +1433,16 @@
     function renderAvatarContent(char, size) {
       const src = char ? (char.imageDataUrl || char.img) : null;
       if (src) {
-        return '<img src="' + src + '" alt="' + escapeHtml(char.name) + '" />';
+        const fallback = makeFallbackSvgDataUri(char.name, char.color);
+        return '<img src="' + src + '" alt="' + escapeHtml(char.name) + '" onerror="this.onerror=null;this.src=\'' + fallback + '\';" />';
+      }
+      if (char && char.isPreset) {
+        const s = size ? Math.round(size * 0.72) : 40;
+        const c = char.color || '#A855F7';
+        return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none">' +
+          '<circle cx="12" cy="8" r="4" fill="' + c + '" fill-opacity="0.28" stroke="' + c + '" stroke-width="1.8"/>' +
+          '<path d="M4.5 20c0-3.8 3.4-6.2 7.5-6.2s7.5 2.4 7.5 6.2" fill="' + c + '" fill-opacity="0.16" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>' +
+          '</svg>';
       }
       return getPlaceholderAvatarSvg(size ? Math.round(size * 0.65) : 34);
     }
@@ -1436,7 +1450,8 @@
     function renderPetContent(pet, size) {
       const src = pet ? (pet.imageDataUrl || pet.img) : null;
       if (src) {
-        return '<img src="' + src + '" alt="' + escapeHtml(pet.name) + '" />';
+        const fallback = makeFallbackSvgDataUri(pet.name, pet.color);
+        return '<img src="' + src + '" alt="' + escapeHtml(pet.name) + '" onerror="this.onerror=null;this.src=\'' + fallback + '\';" />';
       }
       const s = size ? Math.round(size * 0.65) : 38;
       const c = (pet && pet.color) ? pet.color : '#A855F7';
@@ -1466,23 +1481,13 @@
     }
 
     function processImageWithBlackBg(file, maxSize, callback) {
-      if (!file) {
-        callback('Nenhum arquivo selecionado.', null);
-        return;
-      }
-      if (!file.type || file.type.indexOf('image/') !== 0) {
-        callback('Selecione um arquivo de imagem válido (PNG, JPG ou WEBP).', null);
-        return;
-      }
+      if (!file) { callback('Nenhum arquivo selecionado.', null); return; }
+      if (!file.type || file.type.indexOf('image/') !== 0) { callback('Selecione um arquivo de imagem válido (PNG, JPG ou WEBP).', null); return; }
       const reader = new FileReader();
-      reader.onerror = function() {
-        callback('Erro ao ler o arquivo de imagem.', null);
-      };
+      reader.onerror = function() { callback('Erro ao ler o arquivo de imagem.', null); };
       reader.onload = function(e) {
         const img = new Image();
-        img.onerror = function() {
-          callback('Não foi possível decodificar esta imagem.', null);
-        };
+        img.onerror = function() { callback('Não foi possível decodificar esta imagem.', null); };
         img.onload = function() {
           try {
             const size = maxSize || 512;
@@ -1495,14 +1500,9 @@
             const scale = Math.min(size / img.width, size / img.height);
             const drawW = img.width * scale;
             const drawH = img.height * scale;
-            const offsetX = (size - drawW) / 2;
-            const offsetY = (size - drawH) / 2;
-            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-            const dataUrl = canvas.toDataURL('image/png');
-            callback(null, dataUrl);
-          } catch (err) {
-            callback('Falha ao processar a imagem no canvas.', null);
-          }
+            ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+            callback(null, canvas.toDataURL('image/png'));
+          } catch (err) { callback('Falha ao processar a imagem no canvas.', null); }
         };
         img.src = e.target.result;
       };
@@ -1517,9 +1517,7 @@
         const a = (Math.PI / 3) * i - Math.PI / 2;
         return [cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k];
       };
-      const poly = function(k) {
-        return labels.map(function(_, i) { return pt(i, k).join(','); }).join(' ');
-      };
+      const poly = function(k) { return labels.map(function(_, i) { return pt(i, k).join(','); }).join(' '); };
       const dataPoly = vals.map(function(v, i) { return pt(i, v).join(','); }).join(' ');
       const textEls = labels.map(function(lbl, i) {
         const p = pt(i, 1.24);
@@ -1550,15 +1548,9 @@
           </div>
           <div class="card" style="text-align:left;margin:16px 0;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;">
-              <div>
-                <div class="label" style="margin-bottom:2px;">Início</div>
-                <div style="font-size:12px;font-weight:800;">17 de dez. de 2026</div>
-              </div>
+              <div><div class="label" style="margin-bottom:2px;">Início</div><div style="font-size:12px;font-weight:800;">17 de dez. de 2026</div></div>
               <span class="purple-text" style="font-weight:900;">→</span>
-              <div style="text-align:right;">
-                <div class="label" style="margin-bottom:2px;">Término</div>
-                <div style="font-size:12px;font-weight:800;">20 de fev. de 2027</div>
-              </div>
+              <div style="text-align:right;"><div class="label" style="margin-bottom:2px;">Término</div><div style="font-size:12px;font-weight:800;">20 de fev. de 2027</div></div>
             </div>
             <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:#E4E4E7;line-height:1.75;">
               <span class="purple-text">✓</span> Geração do programa<br/>
@@ -1575,6 +1567,7 @@
         </div>`;
     }
 
+    // 2. PERGUNTAS
     function renderOnboarding() {
       return `
         <div class="screen" style="justify-content:space-between;">
@@ -1584,10 +1577,12 @@
               <span style="font-size:14px;font-weight:800;">Configurar Desafio</span>
               <span class="badge-pill">7–365d</span>
             </div>
+
             <div class="card" style="margin-bottom:12px;">
               <label class="label" for="ob-name">Seu nome</label>
               <input id="ob-name" class="input" type="text" value="${escapeHtml(state.name)}" oninput="state.name=this.value;saveState();" placeholder="Como quer ser chamado?" />
             </div>
+
             <div class="card" style="margin-bottom:12px;">
               <span class="label">Foco principal</span>
               <div class="pill-row">
@@ -1596,6 +1591,7 @@
                 }).join('')}
               </div>
             </div>
+
             <div class="card" style="margin-bottom:12px;">
               <span class="label">Maior obstáculo</span>
               <div class="pill-row">
@@ -1604,6 +1600,7 @@
                 }).join('')}
               </div>
             </div>
+
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="label" style="margin:0;">Duração do desafio</span>
@@ -1618,10 +1615,12 @@
               <div class="muted" style="font-size:11px;margin-top:10px;">Previsão de término: <strong style="color:#fff;">${getEndDateString()}</strong></div>
             </div>
           </div>
+
           <button type="button" class="btn-primary" style="margin-top:16px;" onclick="navigateTo('login')">Continuar para Login</button>
         </div>`;
     }
 
+    // 3. LOGIN (SEM Google/Gmail)
     function startFaceId() {
       const ov = document.getElementById('faceid-overlay');
       const st = document.getElementById('faceid-status');
@@ -1645,6 +1644,7 @@
             <button type="button" class="icon-btn" style="margin-bottom:18px;" onclick="navigateTo('onboarding')">←</button>
             <h2 style="font-size:26px;font-weight:900;margin-bottom:6px;">Acesse sua conta</h2>
             <p class="muted" style="font-size:13px;margin-bottom:22px;">Entre com segurança usando o Face ID do iPhone ou sua conta Apple.</p>
+
             <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
               <button type="button" class="btn-faceid" onclick="startFaceId()">Entrar com Face ID</button>
               <button type="button" class="btn-apple" onclick="navigateTo('summary');showToast('Conectado com Apple!');">
@@ -1652,16 +1652,20 @@
                 <span>Continuar com Apple</span>
               </button>
             </div>
+
             <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0;">ou continue com e-mail</div>
+
             <div style="display:flex;flex-direction:column;gap:10px;">
               <input class="input" type="email" placeholder="Seu e-mail" />
               <input class="input" type="password" placeholder="Sua senha" />
             </div>
           </div>
+
           <button type="button" class="btn-primary" style="margin-top:20px;" onclick="navigateTo('summary')">Entrar e Ver Meu Plano</button>
         </div>`;
     }
 
+    // 4. PLANO
     function renderSummary() {
       const isEnd = state.radarMode === 'end';
       const stats = isEnd
@@ -1674,6 +1678,7 @@
             <h2 style="font-size:16px;font-weight:800;">Seu Plano</h2>
             <span class="badge-pill">${state.durationDays} dias</span>
           </div>
+
           <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
             <div>
               <div class="label" style="margin-bottom:2px;">Início</div>
@@ -1685,6 +1690,7 @@
               <div style="font-size:12px;font-weight:700;">${getEndDateString()}</div>
             </div>
           </div>
+
           <div class="card" style="margin-bottom:12px;">
             <div class="seg-toggle" style="margin-bottom:10px;">
               <button type="button" class="seg-btn ${!isEnd ? 'active' : ''}" onclick="state.radarMode='start';saveState();render();">Dia 1</button>
@@ -1692,16 +1698,19 @@
             </div>
             ${renderRadarSvg(isEnd)}
           </div>
+
           <span class="label">Status do Desafiante</span>
           <div class="stats-grid" style="margin-bottom:16px;">
             ${Object.keys(stats).map(function(k) {
               return '<div class="stat-card ' + (isEnd ? 'boosted' : '') + '"><div class="stat-lbl">' + k + '</div><div class="stat-val">' + stats[k] + '</div></div>';
             }).join('')}
           </div>
+
           <button type="button" class="btn-primary" onclick="navigateTo('dashboard')">Ir para Minhas Metas</button>
         </div>`;
     }
 
+    // 5. METAS
     function toggleGoal(id) {
       const g = state.goals.find(function(item) { return item.id === id; });
       if (!g) return;
@@ -1794,6 +1803,7 @@
               </button>
             </div>
           </div>
+
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
             <div class="card" style="padding:10px 12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
@@ -1808,6 +1818,7 @@
               <div style="font-size:18px;font-weight:900;color:#FCD34D;">${state.streak} dias</div>
             </div>
           </div>
+
           <div class="card" style="margin-bottom:12px;padding:12px;">
             <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:6px;">
               <span>Progresso de hoje</span>
@@ -1815,6 +1826,7 @@
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
           </div>
+
           <div class="card" style="margin-bottom:12px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" class="switch-btn ${state.reminderEnabled ? 'on' : ''}" onclick="toggleReminder()" aria-label="Ativar lembrete">
@@ -1827,10 +1839,12 @@
               <button type="button" class="pill active" style="padding:5px 9px;font-size:10px;" onclick="triggerPush('Hora de cumprir suas metas diárias!')">Testar</button>
             </div>
           </div>
+
           <form style="display:flex;gap:6px;margin-bottom:12px;" onsubmit="addGoal(event)">
             <input id="new-goal-title" class="input" type="text" placeholder="Nova meta diária..." />
             <button type="submit" class="icon-btn" style="background:var(--purple);border-color:var(--purple-bright);">+</button>
           </form>
+
           <div style="margin-bottom:12px;">
             ${state.goals.map(function(g) {
               return '<div class="goal-item ' + (g.done ? 'done' : '') + '">' +
@@ -1843,14 +1857,17 @@
               '</div>';
             }).join('')}
           </div>
+
           <button type="button" class="btn-secondary" onclick="simulateMidnight()">Simular 00:00 (Virar o Dia)</button>
         </div>`;
     }
 
+    // 5.5 HISTÓRICO (Metas feitas e não feitas)
     function renderHistory() {
       const hist = Array.isArray(state.history) ? state.history : [];
       const currentDone = state.goals.filter(function(g) { return g.done; });
       const currentMissed = state.goals.filter(function(g) { return !g.done; });
+
       return `
         <div class="screen">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -1858,6 +1875,7 @@
             <h2 style="font-size:17px;font-weight:800;">Histórico</h2>
             <span class="badge-pill">${hist.length}d</span>
           </div>
+
           <div class="card" style="margin-bottom:12px;border-color:rgba(139,92,246,0.45);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <span style="font-size:13px;font-weight:800;">Hoje • Dia ${state.currentDay}</span>
@@ -1872,6 +1890,7 @@
               ? currentMissed.map(function(g) { return '<div style="font-size:12px;color:#A1A1AA;padding:2px 0;">✕ ' + escapeHtml(g.title) + '</div>'; }).join('')
               : '<div style="font-size:11px;color:#6EE7B7;">Todas concluídas!</div>'}
           </div>
+
           <span class="label">Dias anteriores (${hist.length})</span>
           ${hist.length === 0
             ? '<div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);">' +
@@ -1908,6 +1927,7 @@
       showToast(state.previewUnlockAll ? 'Modo Prévia: tudo desbloqueado!' : 'Modo Nível Real ativado.');
     }
 
+    // 6. AVATAR
     function openAvatarModal() {
       pendingAvatarDataUrl = null;
       pendingAvatarBodyDataUrl = null;
@@ -2075,6 +2095,7 @@
       const chars = getAllChars();
       const selected = getCharById(state.selectedAvatarId);
       const userLevel = getLevelInfo(state.totalXp).level;
+
       return `
         <div class="screen">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -2084,45 +2105,41 @@
               ${state.previewUnlockAll ? 'Prévia: ON' : 'Nível Real'}
             </button>
           </div>
-          ${chars.length === 0 ? `
-            <div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);margin-bottom:12px;">
-              <div style="font-size:14px;font-weight:800;margin-bottom:4px;">Nenhum avatar adicionado ainda</div>
-              <p class="muted" style="font-size:11px;margin-bottom:12px;">Os avatares padrão foram removidos. Adicione seus próprios personagens abaixo.</p>
-              <button type="button" class="btn-primary" style="padding:10px 14px;font-size:12px;" onclick="openAvatarModal()">+ Adicionar Avatar</button>
+
+          <!-- Prévia dos Avatares -->
+          <div class="card" style="margin-bottom:12px;border-color:rgba(168,85,247,0.45);background:linear-gradient(180deg, rgba(139,92,246,0.12), #18181B);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="label" style="margin:0;color:#DDD6FE;">Prévia dos Avatares (${chars.length})</span>
+              <span style="font-size:10px;color:#A1A1AA;">Clique para testar</span>
             </div>
-          ` : `
-            <div class="card" style="margin-bottom:12px;border-color:rgba(168,85,247,0.45);background:linear-gradient(180deg, rgba(139,92,246,0.12), #18181B);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <span class="label" style="margin:0;color:#DDD6FE;">Prévia dos Avatares (${chars.length})</span>
-                <span style="font-size:10px;color:#A1A1AA;">Clique para testar</span>
-              </div>
-              <div class="preview-strip">
-                ${chars.map(function(c) {
-                  const active = state.selectedAvatarId === c.id;
-                  return '<div class="preview-chip ' + (active ? 'active' : '') + '" onclick="state.selectedAvatarId=\'' + c.id + '\';saveState();render();showToast(\'' + escapeHtml(c.name) + ' em prévia!\');">' +
-                    '<div class="preview-chip-img-wrap">' + renderAvatarContent(c, 42) + '</div>' +
-                    '<span class="preview-chip-name">' + escapeHtml(c.name) + '</span>' +
-                  '</div>';
-                }).join('')}
-              </div>
+            <div class="preview-strip">
+              ${chars.map(function(c) {
+                const active = state.selectedAvatarId === c.id;
+                return '<div class="preview-chip ' + (active ? 'active' : '') + '" onclick="state.selectedAvatarId=\'' + c.id + '\';saveState();render();showToast(\'' + escapeHtml(c.name) + ' em prévia!\');">' +
+                  '<div class="preview-chip-img-wrap">' + renderAvatarContent(c, 42) + '</div>' +
+                  '<span class="preview-chip-name">' + escapeHtml(c.name) + '</span>' +
+                '</div>';
+              }).join('')}
             </div>
-            <div class="card" style="margin-bottom:12px;">
-              <div style="display:flex;align-items:center;gap:12px;">
-                <div class="avatar-thumb" style="width:78px;height:78px;">${renderAvatarContent(selected, 78)}</div>
-                <div style="flex:1;min-width:0;">
-                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                    <span style="font-size:16px;font-weight:900;">${escapeHtml(selected.name)}</span>
-                    <span class="${getRarityClass(selected.rarity || 'Comum')}">${escapeHtml(selected.rarity || 'Comum')}</span>
-                  </div>
-                  <div class="muted" style="font-size:11px;margin-top:3px;">${escapeHtml(selected.role)} • ${escapeHtml(selected.weapon)}</div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="avatar-thumb" style="width:78px;height:78px;">${renderAvatarContent(selected, 78)}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span style="font-size:16px;font-weight:900;">${escapeHtml(selected.name)}</span>
+                  <span class="${getRarityClass(selected.rarity || 'Comum')}">${escapeHtml(selected.rarity || 'Comum')}</span>
                 </div>
-              </div>
-              <div style="display:flex;gap:8px;margin-top:10px;">
-                <button type="button" class="btn-secondary" style="flex:1;padding:8px 10px;font-size:11px;" onclick="navigateTo('hero')">Ver Corpo Inteiro</button>
-                <button type="button" class="btn-danger" style="padding:8px 11px;font-size:11px;" onclick="requestDeleteAvatar(event, '${selected.id}')">${getTrashSvg()} Excluir</button>
+                <div class="muted" style="font-size:11px;margin-top:3px;">${escapeHtml(selected.role)} • ${escapeHtml(selected.weapon)}</div>
               </div>
             </div>
-          `}
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" class="btn-secondary" style="flex:1;padding:8px 10px;font-size:11px;" onclick="navigateTo('hero')">Ver Corpo Inteiro</button>
+              ${selected.isPreset ? '' : '<button type="button" class="btn-danger" style="padding:8px 11px;font-size:11px;" onclick="requestDeleteAvatar(event, \'' + selected.id + '\')">' + getTrashSvg() + ' Excluir</button>'}
+            </div>
+          </div>
+
           <div class="avatar-grid">
             ${chars.map(function(c) {
               const reqLvl = Number(c.unlockLevel) || 1;
@@ -2133,7 +2150,7 @@
                 : "state.selectedAvatarId='" + c.id + "';saveState();render();showToast('" + escapeHtml(c.name) + " equipado!');";
               return '<div class="avatar-card ' + (state.selectedAvatarId === c.id ? 'selected ' : '') + (locked ? 'locked' : '') + '" onclick="' + clickAction + '">' +
                 (locked ? '<span class="avatar-lock-badge">🔒 Nv ' + reqLvl + '</span>' : '<span class="avatar-lock-badge" style="border-color:rgba(16,185,129,0.45);color:#6EE7B7;">Nv ' + reqLvl + '</span>') +
-                '<button type="button" class="avatar-trash-btn" title="Excluir ' + escapeHtml(c.name) + '" onclick="requestDeleteAvatar(event, \'' + c.id + '\')">' + getTrashSvg() + '</button>' +
+                (c.isPreset ? '' : '<button type="button" class="avatar-trash-btn" title="Excluir ' + escapeHtml(c.name) + '" onclick="requestDeleteAvatar(event, \'' + c.id + '\')">' + getTrashSvg() + '</button>') +
                 '<div class="avatar-thumb">' + renderAvatarContent(c, 64) + '</div>' +
                 '<div style="font-size:11px;font-weight:800;line-height:1.2;">' + escapeHtml(c.name) + '</div>' +
                 '<div style="display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap;">' +
@@ -2150,6 +2167,7 @@
         </div>`;
     }
 
+    // 6.5 PETS (Semelhante à aba de Avatares, com raridade e sem armadura/armas)
     function openPetModal() {
       pendingPetDataUrl = null;
       const fileEl = document.getElementById('pet-file');
@@ -2257,6 +2275,7 @@
       const pets = getAllPets();
       const selected = getPetById(state.selectedPetId);
       const userLevel = getLevelInfo(state.totalXp).level;
+
       return `
         <div class="screen">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -2266,6 +2285,8 @@
               ${state.previewUnlockAll ? 'Prévia: ON' : 'Nível Real'}
             </button>
           </div>
+
+          <!-- Prévia dos Pets -->
           <div class="card" style="margin-bottom:12px;border-color:rgba(168,85,247,0.45);background:linear-gradient(180deg, rgba(139,92,246,0.12), #18181B);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <span class="label" style="margin:0;color:#DDD6FE;">Prévia dos Pets (${pets.length})</span>
@@ -2281,6 +2302,8 @@
               }).join('')}
             </div>
           </div>
+
+          <!-- Card do Pet Equipado em Destaque -->
           <div class="card" style="margin-bottom:12px;">
             <div style="display:flex;align-items:center;gap:12px;">
               <div class="avatar-thumb" style="width:78px;height:78px;">${renderPetContent(selected, 78)}</div>
@@ -2294,6 +2317,7 @@
             </div>
             ${selected.isPreset ? '' : '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn-danger" style="flex:1;padding:8px 11px;font-size:11px;" onclick="requestDeletePet(event, \'' + selected.id + '\')">' + getTrashSvg() + ' Excluir Pet</button></div>'}
           </div>
+
           <div class="avatar-grid">
             ${pets.map(function(p) {
               const reqLvl = Number(p.unlockLevel) || 1;
@@ -2387,25 +2411,15 @@
       const heroRole = char ? char.role : 'Nenhum equipado';
       const charImg = char ? (char.imageDataUrl || char.img) : null;
       const charFullBodyImg = char ? char.fullBodyDataUrl : null;
+      const fallbackSvg = makeFallbackSvgDataUri(heroName, char ? char.color : '#8B5CF6');
 
       const headInner = charImg
-        ? '<defs><clipPath id="hc"><circle cx="90" cy="64" r="38"/></clipPath></defs><circle cx="90" cy="64" r="40" fill="#18122B" stroke="#A855F7" stroke-width="3"/><image href="' + charImg + '" x="52" y="26" width="76" height="76" preserveAspectRatio="xMidYMid slice" clip-path="url(#hc)"/>'
+        ? '<defs><clipPath id="hc"><circle cx="90" cy="64" r="38"/></clipPath></defs><circle cx="90" cy="64" r="40" fill="#18122B" stroke="#A855F7" stroke-width="3"/><image href="' + fallbackSvg + '" x="52" y="26" width="76" height="76" preserveAspectRatio="xMidYMid slice" clip-path="url(#hc)"/><image href="' + charImg + '" x="52" y="26" width="76" height="76" preserveAspectRatio="xMidYMid slice" clip-path="url(#hc)" onerror="this.style.display=\'none\';"/>'
         : '<circle cx="90" cy="64" r="32" fill="#18122B" stroke="#A855F7" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="90" cy="56" r="10" fill="rgba(168,85,247,0.28)" stroke="#A855F7" stroke-width="2"/><path d="M72 80c0-8 8-12 18-12s18 4 18 12" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>';
 
       const heroStageInner = charFullBodyImg
-        ? '<rect x="0" y="0" width="180" height="205" rx="14" fill="#0B192C"/>' +
-          '<image href="' + charFullBodyImg + '" x="24" y="14" width="132" height="166" preserveAspectRatio="xMidYMid meet"/>' +
-          renderWeaponOverlay(weapon)
-        : '<rect x="64" y="144" width="20" height="36" rx="8" fill="#1E1B2E" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="96" y="144" width="20" height="36" rx="8" fill="#1E1B2E" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="60" y="168" width="26" height="14" rx="6" fill="' + bodyColor + '" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="94" y="168" width="26" height="14" rx="6" fill="' + bodyColor + '" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="38" y="108" width="18" height="38" rx="8" fill="#E69F3E" stroke="#09090B" stroke-width="3"/>' +
-          '<rect x="124" y="108" width="18" height="38" rx="8" fill="#E69F3E" stroke="#09090B" stroke-width="3"/>' +
-          '<path d="M58 106 Q90 96 122 106 L126 148 Q90 154 54 148 Z" fill="#27272A" stroke="#09090B" stroke-width="3.5"/>' +
-          renderArmorOverlay(armor) +
-          headInner +
-          renderWeaponOverlay(weapon);
+        ? '<defs><linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0B192C"/><stop offset="55%" stop-color="#1E3A5F"/><stop offset="100%" stop-color="#2D3748"/></linearGradient><linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs><rect x="0" y="0" width="180" height="205" rx="14" fill="url(#skyGrad)"/><rect x="0" y="162" width="180" height="43" fill="url(#groundGrad)"/><image href="' + charFullBodyImg + '" x="24" y="14" width="132" height="166" preserveAspectRatio="xMidYMid meet"/>' + renderWeaponOverlay(weapon)
+        : '<rect x="64" y="144" width="20" height="36" rx="8" fill="#1E1B2E" stroke="#09090B" stroke-width="3"/><rect x="96" y="144" width="20" height="36" rx="8" fill="#1E1B2E" stroke="#09090B" stroke-width="3"/><rect x="60" y="168" width="26" height="14" rx="6" fill="' + bodyColor + '" stroke="#09090B" stroke-width="3"/><rect x="94" y="168" width="26" height="14" rx="6" fill="' + bodyColor + '" stroke="#09090B" stroke-width="3"/><rect x="38" y="108" width="18" height="38" rx="8" fill="#E69F3E" stroke="#09090B" stroke-width="3"/><rect x="124" y="108" width="18" height="38" rx="8" fill="#E69F3E" stroke="#09090B" stroke-width="3"/><path d="M58 106 Q90 96 122 106 L126 148 Q90 154 54 148 Z" fill="#27272A" stroke="#09090B" stroke-width="3.5"/>' + renderArmorOverlay(armor) + headInner + renderWeaponOverlay(weapon);
 
       const customWeapons = getAllWeapons();
       const allPets = getAllPets();
@@ -2454,17 +2468,8 @@
                   : "state.equippedWeaponId='" + item.id + "';saveState();render();showToast('" + escapeHtml(item.name) + "!');";
                 return '<div class="card" style="padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:' + (equipped ? '#A855F7' : '#27272A') + ';background:' + (equipped ? 'rgba(139,92,246,0.14)' : '#18181B') + ';">' +
                   (!isArmor ? '<div class="weapon-thumb ' + (equipped ? 'equipped' : '') + '">' + getWeaponThumbInner(item) + '</div>' : '') +
-                  '<div style="min-width:0;flex:1;">' +
-                    '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">' +
-                      '<span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(item.name) + '</span>' +
-                      '<span class="' + getRarityClass(item.rarity) + '">' + item.rarity + '</span>' +
-                    '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#6EE7B7;">' + statText + '</div>' +
-                  '</div>' +
-                  '<button type="button" onclick="' + action + '" style="flex-shrink:0;border:none;border-radius:10px;padding:7px 11px;font-size:11px;font-weight:700;cursor:pointer;background:' + (equipped ? 'rgba(16,185,129,0.2)' : '#7C3AED') + ';color:' + (equipped ? '#6EE7B7' : '#fff') + ';">' +
-                    (equipped ? 'Equipado' : 'Equipar') +
-                  '</button>' +
-                '</div>';
+                  '<div style="min-width:0;flex:1;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;"><span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(item.name) + '</span><span class="' + getRarityClass(item.rarity) + '">' + item.rarity + '</span></div><div style="font-size:10px;font-weight:700;color:#6EE7B7;">' + statText + '</div></div>' +
+                  '<button type="button" onclick="' + action + '" style="flex-shrink:0;border:none;border-radius:10px;padding:7px 11px;font-size:11px;font-weight:700;cursor:pointer;background:' + (equipped ? 'rgba(16,185,129,0.2)' : '#7C3AED') + ';color:' + (equipped ? '#6EE7B7' : '#fff') + ';">' + (equipped ? 'Equipado' : 'Equipar') + '</button></div>';
               }).join(''));
 
       return `
@@ -2477,6 +2482,7 @@
             </div>
             <button type="button" class="pill" style="padding:6px 10px;font-size:10px;" onclick="navigateTo('avatar')">${char ? 'Trocar' : 'Adicionar'}</button>
           </div>
+
           <div class="card" style="background:linear-gradient(180deg,#0B192C,#16243B,#0F172A);border-color:rgba(217,119,6,0.45);display:flex;flex-direction:column;align-items:center;padding:10px;margin-bottom:10px;">
             <svg viewBox="0 0 180 205" style="width:100%;max-width:220px;height:210px;border-radius:14px;overflow:hidden;">
               ${heroStageInner}
@@ -2488,6 +2494,7 @@
               ${char ? '<label style="background:rgba(139,92,246,0.18);padding:4px 9px;border-radius:999px;border:1px solid rgba(139,92,246,0.45);color:#DDD6FE;cursor:pointer;font-weight:700;">' + (charFullBodyImg ? 'Trocar corpo inteiro' : '+ Vincular corpo inteiro') + '<input type="file" accept="image/*" style="display:none;" onchange="onHeroBodyUploadChange(event)" /></label>' : ''}
             </div>
           </div>
+
           <div class="card" style="padding:10px;margin-bottom:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <span class="label" style="margin:0;">Classes</span>
@@ -2500,6 +2507,7 @@
             </div>
             ${classAvatarsHtml}
           </div>
+
           <div class="stats-grid" style="margin-bottom:10px;">
             ${['CON', 'FOC', 'DIS', 'FOR', 'SAB'].map(function(k) {
               return '<div class="stat-card ' + (bonus[k] > 0 ? 'boosted' : '') + '">' +
@@ -2509,15 +2517,14 @@
               '</div>';
             }).join('')}
           </div>
+
           <div class="seg-toggle" style="margin-bottom:10px;">
             <button type="button" class="seg-btn ${state.heroTab === 'armaduras' ? 'active' : ''}" onclick="state.heroTab='armaduras';saveState();render();">Armaduras</button>
             <button type="button" class="seg-btn ${state.heroTab === 'armas' ? 'active' : ''}" onclick="state.heroTab='armas';saveState();render();">Armas</button>
             <button type="button" class="seg-btn ${state.heroTab === 'pets' ? 'active' : ''}" onclick="state.heroTab='pets';saveState();render();">Pets</button>
           </div>
           ${state.heroTab === 'armas' && customWeapons.length > 0 ? '<button type="button" class="btn-secondary" style="padding:10px;font-size:12px;margin-bottom:10px;" onclick="navigateTo(\'weapons\')">+ Adicionar Arma</button>' : ''}
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            ${heroItemsHtml}
-          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">${heroItemsHtml}</div>
         </div>`;
     }
 
@@ -2527,56 +2534,27 @@
       const previewImg = document.getElementById('wp-preview-img');
       const placeholder = document.getElementById('wp-drop-placeholder');
       if (!file) return;
-      if (statusEl) {
-        statusEl.textContent = 'Convertendo imagem com fundo preto (#000000)...';
-        statusEl.className = 'upload-status';
-      }
+      if (statusEl) { statusEl.textContent = 'Convertendo imagem com fundo preto (#000000)...'; statusEl.className = 'upload-status'; }
       processImageWithBlackBg(file, 512, function(err, dataUrl) {
         if (err) {
           pendingWeaponDataUrl = null;
           if (previewWrap) previewWrap.style.display = 'none';
           if (placeholder) placeholder.style.display = 'flex';
-          if (statusEl) {
-            statusEl.textContent = err;
-            statusEl.className = 'upload-status err';
-          }
+          if (statusEl) { statusEl.textContent = err; statusEl.className = 'upload-status err'; }
           return;
         }
         pendingWeaponDataUrl = dataUrl;
         if (previewImg) previewImg.src = dataUrl;
         if (previewWrap) previewWrap.style.display = 'flex';
         if (placeholder) placeholder.style.display = 'none';
-        if (statusEl) {
-          statusEl.textContent = 'Imagem carregada com fundo preto (#000000)!';
-          statusEl.className = 'upload-status ok';
-        }
+        if (statusEl) { statusEl.textContent = 'Imagem carregada com fundo preto (#000000)!'; statusEl.className = 'upload-status ok'; }
       });
     }
 
-    function onWeaponFileChange(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      handleWeaponImageFile(file);
-    }
-
-    function onWeaponDragOver(ev) {
-      ev.preventDefault();
-      const dz = document.getElementById('wp-dropzone');
-      if (dz) dz.classList.add('dragover');
-    }
-
-    function onWeaponDragLeave(ev) {
-      ev.preventDefault();
-      const dz = document.getElementById('wp-dropzone');
-      if (dz) dz.classList.remove('dragover');
-    }
-
-    function onWeaponDrop(ev) {
-      ev.preventDefault();
-      const dz = document.getElementById('wp-dropzone');
-      if (dz) dz.classList.remove('dragover');
-      const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
-      handleWeaponImageFile(file);
-    }
+    function onWeaponFileChange(ev) { handleWeaponImageFile(ev.target.files && ev.target.files[0]); }
+    function onWeaponDragOver(ev) { ev.preventDefault(); const dz = document.getElementById('wp-dropzone'); if (dz) dz.classList.add('dragover'); }
+    function onWeaponDragLeave(ev) { ev.preventDefault(); const dz = document.getElementById('wp-dropzone'); if (dz) dz.classList.remove('dragover'); }
+    function onWeaponDrop(ev) { ev.preventDefault(); const dz = document.getElementById('wp-dropzone'); if (dz) dz.classList.remove('dragover'); handleWeaponImageFile(ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]); }
 
     function submitWeapon(e) {
       e.preventDefault();
@@ -2584,38 +2562,16 @@
       const rarityInput = document.getElementById('wp-rarity');
       const name = nameInput ? nameInput.value.trim() : '';
       const rarity = rarityInput ? rarityInput.value : 'Épico';
-      if (!name) {
-        showToast('Digite o nome da arma.');
-        return;
-      }
+      if (!name) { showToast('Digite o nome da arma.'); return; }
       const stats = {};
       ['FOR', 'CON', 'DIS', 'FOC', 'SAB'].forEach(function(k) {
         const el = document.getElementById('wp-' + k);
         const val = el ? (parseInt(el.value, 10) || 0) : 0;
         if (val > 0) stats[k] = val;
       });
-      const id = 'wp_' + Date.now();
-      state.customWeapons.push({
-        id: id,
-        name: name,
-        rarity: rarity,
-        stats: stats,
-        isCustom: true,
-        desc: 'Arma personalizada.',
-        imageDataUrl: pendingWeaponDataUrl || null
-      });
-      if (saveState()) {
-        pendingWeaponDataUrl = null;
-        render();
-        showToast('Arma "' + name + '" salva!');
-      } else {
-        state.customWeapons.pop();
-        const statusEl = document.getElementById('wp-upload-status');
-        if (statusEl) {
-          statusEl.textContent = 'Não foi possível salvar: armazenamento local cheio.';
-          statusEl.className = 'upload-status err';
-        }
-      }
+      state.customWeapons.push({ id: 'wp_' + Date.now(), name: name, rarity: rarity, stats: stats, isCustom: true, desc: 'Arma personalizada.', imageDataUrl: pendingWeaponDataUrl || null });
+      if (saveState()) { pendingWeaponDataUrl = null; render(); showToast('Arma "' + name + '" salva!'); }
+      else { state.customWeapons.pop(); }
     }
 
     function requestDeleteWeapon(id) {
@@ -2623,10 +2579,7 @@
       if (!target) return;
       pendingDeleteWeaponId = id;
       const textEl = document.getElementById('delete-weapon-text');
-      if (textEl) {
-        textEl.textContent = 'Tem certeza que deseja excluir "' + target.name + '"?' +
-          (state.equippedWeaponId === id ? ' Seu herói voltará para "Sem Arma".' : '');
-      }
+      if (textEl) textEl.textContent = 'Tem certeza que deseja excluir "' + target.name + '"?';
       const modal = document.getElementById('delete-weapon-modal');
       if (modal) modal.classList.add('open');
     }
@@ -2658,27 +2611,17 @@
             <span class="badge-pill">${allWeapons.length}</span>
           </div>
           <form class="card" style="margin-bottom:14px;" onsubmit="submitWeapon(event)">
-            <div style="margin-bottom:10px;">
-              <label class="label" for="wp-name">Nome da arma</label>
-              <input id="wp-name" class="input" type="text" required placeholder="Ex.: Espada do Vértice" />
-            </div>
+            <div style="margin-bottom:10px;"><label class="label" for="wp-name">Nome da arma</label><input id="wp-name" class="input" type="text" required placeholder="Ex.: Espada do Vértice" /></div>
             <div style="margin-bottom:10px;">
               <label class="label" for="wp-rarity">Raridade</label>
               <select id="wp-rarity" class="input">
-                <option value="Comum">Comum</option>
-                <option value="Raro">Raro</option>
-                <option value="Épico" selected>Épico</option>
-                <option value="Lendário">Lendário</option>
-                <option value="Mítica">Mítica</option>
+                <option value="Comum">Comum</option><option value="Raro">Raro</option><option value="Épico" selected>Épico</option><option value="Lendário">Lendário</option><option value="Mítica">Mítica</option>
               </select>
             </div>
             <div style="margin-bottom:10px;">
               <span class="label">Bônus de atributos</span>
               <div class="attr-grid-5">
-                ${['FOR', 'CON', 'DIS', 'FOC', 'SAB'].map(function(k) {
-                  return '<div><div style="font-size:9px;font-weight:800;color:#A1A1AA;text-align:center;margin-bottom:3px;">' + k + '</div>' +
-                    '<input id="wp-' + k + '" class="attr-input" type="number" min="0" max="99" value="' + (k === 'FOR' ? 10 : 0) + '" /></div>';
-                }).join('')}
+                ${['FOR', 'CON', 'DIS', 'FOC', 'SAB'].map(function(k) { return '<div><div style="font-size:9px;font-weight:800;color:#A1A1AA;text-align:center;margin-bottom:3px;">' + k + '</div><input id="wp-' + k + '" class="attr-input" type="number" min="0" max="99" value="' + (k === 'FOR' ? 10 : 0) + '" /></div>'; }).join('')}
               </div>
             </div>
             <div style="margin-bottom:12px;">
@@ -2686,10 +2629,7 @@
                 <label class="label" style="margin:0;" for="wp-file">Imagem da arma</label>
                 <span class="black-bg-badge">Fundo preto (#000000) aplicado automaticamente</span>
               </div>
-              <label id="wp-dropzone" class="upload-dropzone" for="wp-file"
-                ondragover="onWeaponDragOver(event)"
-                ondragleave="onWeaponDragLeave(event)"
-                ondrop="onWeaponDrop(event)">
+              <label id="wp-dropzone" class="upload-dropzone" for="wp-file" ondragover="onWeaponDragOver(event)" ondragleave="onWeaponDragLeave(event)" ondrop="onWeaponDrop(event)">
                 <input id="wp-file" type="file" accept="image/*" style="display:none;" onchange="onWeaponFileChange(event)" />
                 <div id="wp-drop-placeholder" style="display:${pendingWeaponDataUrl ? 'none' : 'flex'};flex-direction:column;align-items:center;gap:4px;">
                   <div style="font-size:22px;color:#A855F7;font-weight:800;">↑</div>
@@ -2697,9 +2637,7 @@
                   <div style="font-size:10px;color:#A1A1AA;">PNG, JPG ou WEBP • Centralizado em 512×512</div>
                 </div>
                 <div id="wp-preview-wrap" style="display:${pendingWeaponDataUrl ? 'flex' : 'none'};flex-direction:column;align-items:center;gap:6px;">
-                  <div class="upload-preview-box">
-                    <img id="wp-preview-img" src="${pendingWeaponDataUrl || ''}" alt="Prévia da arma" />
-                  </div>
+                  <div class="upload-preview-box"><img id="wp-preview-img" src="${pendingWeaponDataUrl || ''}" alt="Prévia da arma" /></div>
                   <span style="font-size:10px;color:#A1A1AA;">Clique ou arraste outra imagem para trocar</span>
                 </div>
               </label>
@@ -2709,28 +2647,14 @@
           </form>
           <span class="label">Suas armas (${allWeapons.length})</span>
           ${allWeapons.length === 0
-            ? '<div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);">' +
-                '<div style="font-size:14px;font-weight:800;margin-bottom:4px;">Nenhuma arma adicionada ainda</div>' +
-                '<p class="muted" style="font-size:11px;margin-bottom:12px;">Use o formulário acima para criar sua primeira arma com fundo preto (#000000).</p>' +
-                '<button type="button" class="btn-secondary" style="padding:9px 12px;font-size:12px;" onclick="document.getElementById(\'wp-name\').focus();">+ Adicionar Arma</button>' +
-              '</div>'
+            ? '<div class="card" style="text-align:center;padding:24px 16px;border-style:dashed;border-color:rgba(139,92,246,0.45);"><div style="font-size:14px;font-weight:800;margin-bottom:4px;">Nenhuma arma adicionada ainda</div><p class="muted" style="font-size:11px;margin-bottom:12px;">Use o formulário acima para criar sua primeira arma com fundo preto (#000000).</p></div>'
             : allWeapons.map(function(w) {
                 const equipped = state.equippedWeaponId === w.id;
                 const statText = Object.keys(w.stats || {}).map(function(k) { return '+' + w.stats[k] + ' ' + k; }).join(' • ') || 'Sem bônus';
                 return '<div class="card" style="padding:10px;display:flex;align-items:center;gap:10px;margin-bottom:8px;border-color:' + (equipped ? '#A855F7' : '#27272A') + ';background:' + (equipped ? 'rgba(139,92,246,0.14)' : '#18181B') + ';">' +
                   '<div class="weapon-thumb ' + (equipped ? 'equipped' : '') + '">' + getWeaponThumbInner(w) + '</div>' +
-                  '<div style="flex:1;min-width:0;">' +
-                    '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">' +
-                      '<span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(w.name) + '</span>' +
-                      '<span class="' + getRarityClass(w.rarity) + '">' + w.rarity + '</span>' +
-                    '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#6EE7B7;">' + statText + '</div>' +
-                  '</div>' +
-                  '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">' +
-                    '<button type="button" onclick="state.equippedWeaponId=\'' + w.id + '\';state.heroTab=\'armas\';saveState();render();showToast(\'' + escapeHtml(w.name) + ' equipada!\');" style="border:none;border-radius:10px;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer;background:' + (equipped ? 'rgba(16,185,129,0.2)' : '#7C3AED') + ';color:' + (equipped ? '#6EE7B7' : '#fff') + ';">' + (equipped ? 'Equipado' : 'Equipar') + '</button>' +
-                    '<button type="button" class="del-btn" onclick="requestDeleteWeapon(\'' + w.id + '\')" title="Excluir">' + getTrashSvg() + '</button>' +
-                  '</div>' +
-                '</div>';
+                  '<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;"><span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(w.name) + '</span><span class="' + getRarityClass(w.rarity) + '">' + w.rarity + '</span></div><div style="font-size:10px;font-weight:700;color:#6EE7B7;">' + statText + '</div></div>' +
+                  '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><button type="button" onclick="state.equippedWeaponId=\'' + w.id + '\';state.heroTab=\'armas\';saveState();render();showToast(\'' + escapeHtml(w.name) + ' equipada!\');" style="border:none;border-radius:10px;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer;background:' + (equipped ? 'rgba(16,185,129,0.2)' : '#7C3AED') + ';color:' + (equipped ? '#6EE7B7' : '#fff') + ';">' + (equipped ? 'Equipado' : 'Equipar') + '</button><button type="button" class="del-btn" onclick="requestDeleteWeapon(\'' + w.id + '\')" title="Excluir">' + getTrashSvg() + '</button></div></div>';
               }).join('')}
         </div>`;
     }
@@ -2738,26 +2662,41 @@
     function render() {
       const c = document.getElementById('screen-container');
       if (!c) return;
-      switch (state.currentScreen) {
-        case 'splash': c.innerHTML = renderSplash(); break;
-        case 'onboarding': c.innerHTML = renderOnboarding(); break;
-        case 'login': c.innerHTML = renderLogin(); break;
-        case 'summary': c.innerHTML = renderSummary(); break;
-        case 'dashboard': c.innerHTML = renderDashboard(); break;
-        case 'history': c.innerHTML = renderHistory(); break;
-        case 'avatar': c.innerHTML = renderAvatar(); break;
-        case 'pets': c.innerHTML = renderPets(); break;
-        case 'hero': c.innerHTML = renderHero(); break;
-        case 'weapons': c.innerHTML = renderWeapons(); break;
-        default: c.innerHTML = renderSplash();
+      try {
+        switch (state.currentScreen) {
+          case 'splash': c.innerHTML = renderSplash(); break;
+          case 'onboarding': c.innerHTML = renderOnboarding(); break;
+          case 'login': c.innerHTML = renderLogin(); break;
+          case 'summary': c.innerHTML = renderSummary(); break;
+          case 'dashboard': c.innerHTML = renderDashboard(); break;
+          case 'history': c.innerHTML = renderHistory(); break;
+          case 'avatar': c.innerHTML = renderAvatar(); break;
+          case 'pets': c.innerHTML = renderPets(); break;
+          case 'hero': c.innerHTML = renderHero(); break;
+          case 'weapons': c.innerHTML = renderWeapons(); break;
+          default: c.innerHTML = renderAvatar();
+        }
+        updateNavPills();
+      } catch (err) {
+        c.innerHTML = '<div class="card" style="margin-top:20px;border-color:#EF4444;"><h3 style="color:#FCA5A5;margin-bottom:6px;">Erro ao renderizar tela</h3><p class="muted" style="font-size:12px;">' + escapeHtml(err && err.message ? err.message : err) + '</p></div>';
       }
-      updateNavPills();
     }
 
-    window.addEventListener('DOMContentLoaded', function() {
-      loadState();
-      render();
-    });
+    function initApp() {
+      try {
+        loadState();
+        render();
+      } catch (err) {
+        state = createDefaultState();
+        render();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
