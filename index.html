@@ -722,19 +722,41 @@
       border-radius: 50%;
       border: 2px solid var(--purple-bright);
       background: #141024;
-      overflow: hidden;
+      overflow: visible;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 0;
       flex-shrink: 0;
+      position: relative;
     }
 
-    .avatar-btn-mini img {
+    .avatar-btn-mini img.avatar-base-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      border-radius: 50%;
+    }
+
+    /* Moldura PNG de Prestígio sobreposta ao avatar */
+    .avatar-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-frame-overlay {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 3;
     }
 
     /* Modais */
@@ -1130,7 +1152,7 @@
 
   <script>
     const STORAGE_KEY = 'vertice_app_state_v12';
-    const BASE_DATE = new Date(2026, 11, 17);
+    const BASE_DATE = new Date(2026, 11, 17); // 17 de dez. de 2026
 
     const FOCUS_OPTIONS = ['Saúde e Corpo', 'Foco e Estudos', 'Disciplina Total', 'Energia e Sono'];
     const OBSTACLE_OPTIONS = ['Falta de constância', 'Procrastinação', 'Distrações no celular', 'Falta de planejamento'];
@@ -1144,6 +1166,22 @@
     ];
 
     const NONE_WEAPON = { id: 'none', name: 'Sem Arma', rarity: 'Comum', stats: {}, desc: 'Mãos livres.' };
+
+    const MAX_PRESTIGE = 10;
+
+    // Molduras PNG vinculadas a cada Prestígio (substitua pelos seus arquivos .png)
+    const PRESTIGE_FRAMES = {
+      1: 'MOLDURA_P1.png',
+      2: 'MOLDURA_P2.png',
+      3: 'MOLDURA_P3.png',
+      4: 'MOLDURA_P4.png',
+      5: 'MOLDURA_P5.png',
+      6: 'MOLDURA_P6.png',
+      7: 'MOLDURA_P7.png',
+      8: 'MOLDURA_P8.png',
+      9: 'MOLDURA_P9.png',
+      10: 'MOLDURA_P10.png'
+    };
 
     const HERO_CLASSES = ['Todas', 'Aventureiro', 'Cavaleiro', 'Mago', 'Arqueiro'];
 
@@ -1172,6 +1210,7 @@
       { id: 'preset_Shinen', name: 'Shinen', rarity: 'Mítica', stats: { SAB: 24, FOC: 16, CON: 8 }, desc: 'Canaliza a energia pura da constância.', img: 'ShINEN.png', isPreset: true },
       { id: 'preset_Shichiseiken', name: 'Shichiseiken', rarity: 'Mítica', stats: { DIS: 20, FOR: 15, SAB: 12 }, desc: 'Dispara flechas de luz estelar.', img: 'SHICHISEIKEN.png', isPreset: true }
     ];
+
     let pendingAvatarDataUrl = null;
     let pendingAvatarBodyDataUrl = null;
     let pendingPetDataUrl = null;
@@ -1184,14 +1223,15 @@
 
     function createDefaultState() {
       return {
-        currentScreen: 'avatar',
+        currentScreen: 'dashboard',
         name: 'Desafiante',
         focus: 'Saúde e Corpo',
         obstacle: 'Falta de constância',
         durationDays: 66,
         currentDay: 1,
         streak: 0,
-        totalXp: 0,
+        totalXp: 66150,
+        prestige: 0,
         previewUnlockAll: true,
         radarMode: 'end',
         reminderEnabled: true,
@@ -1405,20 +1445,44 @@
       let remaining = Math.max(0, Number(xp) || 0);
       let level = 1;
       let needed = 100;
-      while (level < 100 && remaining >= needed) {
+      const currentPrestige = Number(state.prestige) || 0;
+      while (level < 50 && remaining >= needed) {
         remaining -= needed;
         level++;
         needed = 100 + (level - 1) * 50;
       }
-      if (level >= 100) {
-        return { level: 100, currentXp: needed, neededXp: needed, pct: 100 };
+      if (level >= 50) {
+        return { level: 50, currentXp: needed, neededXp: needed, pct: 100, canPrestige: currentPrestige < MAX_PRESTIGE };
       }
       return {
         level: level,
         currentXp: remaining,
         neededXp: needed,
-        pct: Math.min(100, Math.round((remaining / needed) * 100))
+        pct: Math.min(100, Math.round((remaining / needed) * 100)),
+        canPrestige: false
       };
+    }
+
+    function activatePrestige() {
+      const lvl = getLevelInfo(state.totalXp);
+      const currentPrestige = Number(state.prestige) || 0;
+      if (currentPrestige >= MAX_PRESTIGE) {
+        showToast('Você já atingiu o Prestígio Máximo (' + MAX_PRESTIGE + ')!');
+        return;
+      }
+      if (lvl.level < 50) {
+        showToast('Alcance o Nível 50 para entrar em Prestígio!');
+        return;
+      }
+      state.prestige = currentPrestige + 1;
+      state.totalXp = 0;
+      saveState();
+      render();
+      if (state.prestige >= MAX_PRESTIGE) {
+        triggerPush('PRESTÍGIO ' + state.prestige + ' (MÁXIMO) ATIVADO! Parabéns!');
+      } else {
+        triggerPush('PRESTÍGIO ' + state.prestige + ' ATIVADO! Seu nível reiniciou para o Nível 1.');
+      }
     }
 
     function getTrashSvg() {
@@ -1430,28 +1494,33 @@
       return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="#A855F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" fill="rgba(139,92,246,0.18)"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
     }
 
+    function getPrestigeFrameHtml() {
+      const p = Math.min(MAX_PRESTIGE, Math.max(0, Number(state.prestige) || 0));
+      if (p <= 0) return '';
+      const frameSrc = PRESTIGE_FRAMES[p];
+      if (!frameSrc) return '';
+      // Fallback: se o PNG ainda não existir, esconde a tag img sem quebrar o visual
+      return '<img class="avatar-frame-overlay" src="' + frameSrc + '" alt="Moldura Prestígio ' + p + '" onerror="this.style.display=\'none\';" />';
+    }
+
     function renderAvatarContent(char, size) {
       const src = char ? (char.imageDataUrl || char.img) : null;
+      const frameHtml = getPrestigeFrameHtml();
       if (src) {
-        const fallback = makeFallbackSvgDataUri(char.name, char.color);
-        return '<img src="' + src + '" alt="' + escapeHtml(char.name) + '" onerror="this.onerror=null;this.src=\'' + fallback + '\';" />';
+        const fb = makeFallbackSvgDataUri(char.name, char.color);
+        return '<div class="avatar-frame-wrap">' +
+          '<img class="avatar-base-img" src="' + src + '" alt="' + escapeHtml(char.name) + '" onerror="this.onerror=null;this.src=\'' + fb + '\';" />' +
+          frameHtml +
+        '</div>';
       }
-      if (char && char.isPreset) {
-        const s = size ? Math.round(size * 0.72) : 40;
-        const c = char.color || '#A855F7';
-        return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none">' +
-          '<circle cx="12" cy="8" r="4" fill="' + c + '" fill-opacity="0.28" stroke="' + c + '" stroke-width="1.8"/>' +
-          '<path d="M4.5 20c0-3.8 3.4-6.2 7.5-6.2s7.5 2.4 7.5 6.2" fill="' + c + '" fill-opacity="0.16" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>' +
-          '</svg>';
-      }
-      return getPlaceholderAvatarSvg(size ? Math.round(size * 0.65) : 34);
+      return '<div class="avatar-frame-wrap">' + getPlaceholderAvatarSvg(size ? Math.round(size * 0.65) : 34) + frameHtml + '</div>';
     }
 
     function renderPetContent(pet, size) {
       const src = pet ? (pet.imageDataUrl || pet.img) : null;
       if (src) {
-        const fallback = makeFallbackSvgDataUri(pet.name, pet.color);
-        return '<img src="' + src + '" alt="' + escapeHtml(pet.name) + '" onerror="this.onerror=null;this.src=\'' + fallback + '\';" />';
+        const fb = makeFallbackSvgDataUri(pet.name, pet.color);
+        return '<img src="' + src + '" alt="' + escapeHtml(pet.name) + '" onerror="this.onerror=null;this.src=\'' + fb + '\';" />';
       }
       const s = size ? Math.round(size * 0.65) : 38;
       const c = (pet && pet.color) ? pet.color : '#A855F7';
@@ -1467,7 +1536,8 @@
     function getWeaponThumbInner(w) {
       const imgSrc = w.imageDataUrl || w.img;
       if (imgSrc) {
-        return '<img src="' + imgSrc + '" alt="' + escapeHtml(w.name) + '" />';
+        const fb = makeFallbackSvgDataUri(w.name, getRarityColor(w.rarity));
+        return '<img src="' + imgSrc + '" alt="' + escapeHtml(w.name) + '" onerror="this.onerror=null;this.src=\'' + fb + '\';" />';
       }
       if (w.id === 'none') {
         return '<svg viewBox="0 0 48 48" width="24" height="24" fill="none" stroke="#52525B" stroke-width="3" stroke-linecap="round"><line x1="14" y1="24" x2="34" y2="24"/></svg>';
@@ -1481,13 +1551,23 @@
     }
 
     function processImageWithBlackBg(file, maxSize, callback) {
-      if (!file) { callback('Nenhum arquivo selecionado.', null); return; }
-      if (!file.type || file.type.indexOf('image/') !== 0) { callback('Selecione um arquivo de imagem válido (PNG, JPG ou WEBP).', null); return; }
+      if (!file) {
+        callback('Nenhum arquivo selecionado.', null);
+        return;
+      }
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        callback('Selecione um arquivo de imagem válido (PNG, JPG ou WEBP).', null);
+        return;
+      }
       const reader = new FileReader();
-      reader.onerror = function() { callback('Erro ao ler o arquivo de imagem.', null); };
+      reader.onerror = function() {
+        callback('Erro ao ler o arquivo de imagem.', null);
+      };
       reader.onload = function(e) {
         const img = new Image();
-        img.onerror = function() { callback('Não foi possível decodificar esta imagem.', null); };
+        img.onerror = function() {
+          callback('Não foi possível decodificar esta imagem.', null);
+        };
         img.onload = function() {
           try {
             const size = maxSize || 512;
@@ -1502,7 +1582,9 @@
             const drawH = img.height * scale;
             ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
             callback(null, canvas.toDataURL('image/png'));
-          } catch (err) { callback('Falha ao processar a imagem no canvas.', null); }
+          } catch (err) {
+            callback('Falha ao processar a imagem no canvas.', null);
+          }
         };
         img.src = e.target.result;
       };
@@ -1517,7 +1599,9 @@
         const a = (Math.PI / 3) * i - Math.PI / 2;
         return [cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k];
       };
-      const poly = function(k) { return labels.map(function(_, i) { return pt(i, k).join(','); }).join(' '); };
+      const poly = function(k) {
+        return labels.map(function(_, i) { return pt(i, k).join(','); }).join(' ');
+      };
       const dataPoly = vals.map(function(v, i) { return pt(i, v).join(','); }).join(' ');
       const textEls = labels.map(function(lbl, i) {
         const p = pt(i, 1.24);
@@ -1527,7 +1611,6 @@
         const p = pt(i, 1);
         return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#27272A" stroke-width="1"/>';
       }).join('');
-
       return '<svg viewBox="0 0 240 210" style="width:100%;max-width:256px;height:auto;display:block;margin:0 auto;">' +
         '<polygon points="' + poly(1) + '" fill="none" stroke="#27272A" stroke-width="1"/>' +
         '<polygon points="' + poly(0.66) + '" fill="none" stroke="#27272A" stroke-width="1"/>' +
@@ -1546,20 +1629,6 @@
             <h1 style="font-size:32px;font-weight:900;letter-spacing:-0.02em;">VÉRTICE</h1>
             <p class="muted" style="font-size:13px;margin-top:6px;line-height:1.45;">Transforme suas metas diárias em uma jornada RPG de evolução real.</p>
           </div>
-          <div class="card" style="text-align:left;margin:16px 0;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;">
-              <div><div class="label" style="margin-bottom:2px;">Início</div><div style="font-size:12px;font-weight:800;">17 de dez. de 2026</div></div>
-              <span class="purple-text" style="font-weight:900;">→</span>
-              <div style="text-align:right;"><div class="label" style="margin-bottom:2px;">Término</div><div style="font-size:12px;font-weight:800;">20 de fev. de 2027</div></div>
-            </div>
-            <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:#E4E4E7;line-height:1.75;">
-              <span class="purple-text">✓</span> Geração do programa<br/>
-              <span class="purple-text">✓</span> Planejamento de tarefas<br/>
-              <span class="purple-text">✓</span> Rastreador de progresso<br/>
-              <span class="purple-text">✓</span> Jornada diária<br/>
-              <span class="purple-text">✓</span> 8 ferramentas exclusivas
-            </div>
-          </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <button type="button" class="btn-primary" onclick="navigateTo('onboarding')">Iniciar Meu Programa</button>
             <button type="button" class="btn-secondary" onclick="navigateTo('login')">Já tenho conta • Login</button>
@@ -1567,7 +1636,6 @@
         </div>`;
     }
 
-    // 2. PERGUNTAS
     function renderOnboarding() {
       return `
         <div class="screen" style="justify-content:space-between;">
@@ -1577,12 +1645,10 @@
               <span style="font-size:14px;font-weight:800;">Configurar Desafio</span>
               <span class="badge-pill">7–365d</span>
             </div>
-
             <div class="card" style="margin-bottom:12px;">
               <label class="label" for="ob-name">Seu nome</label>
               <input id="ob-name" class="input" type="text" value="${escapeHtml(state.name)}" oninput="state.name=this.value;saveState();" placeholder="Como quer ser chamado?" />
             </div>
-
             <div class="card" style="margin-bottom:12px;">
               <span class="label">Foco principal</span>
               <div class="pill-row">
@@ -1591,16 +1657,6 @@
                 }).join('')}
               </div>
             </div>
-
-            <div class="card" style="margin-bottom:12px;">
-              <span class="label">Maior obstáculo</span>
-              <div class="pill-row">
-                ${OBSTACLE_OPTIONS.map(function(opt) {
-                  return '<button type="button" class="pill ' + (state.obstacle === opt ? 'active' : '') + '" onclick="state.obstacle=\'' + opt + '\';saveState();render();">' + opt + '</button>';
-                }).join('')}
-              </div>
-            </div>
-
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="label" style="margin:0;">Duração do desafio</span>
@@ -1612,15 +1668,12 @@
                   return '<button type="button" class="pill ' + (state.durationDays === d ? 'active' : '') + '" onclick="state.durationDays=' + d + ';saveState();render();">' + d + 'd</button>';
                 }).join('')}
               </div>
-              <div class="muted" style="font-size:11px;margin-top:10px;">Previsão de término: <strong style="color:#fff;">${getEndDateString()}</strong></div>
             </div>
           </div>
-
           <button type="button" class="btn-primary" style="margin-top:16px;" onclick="navigateTo('login')">Continuar para Login</button>
         </div>`;
     }
 
-    // 3. LOGIN (SEM Google/Gmail)
     function startFaceId() {
       const ov = document.getElementById('faceid-overlay');
       const st = document.getElementById('faceid-status');
@@ -1644,33 +1697,18 @@
             <button type="button" class="icon-btn" style="margin-bottom:18px;" onclick="navigateTo('onboarding')">←</button>
             <h2 style="font-size:26px;font-weight:900;margin-bottom:6px;">Acesse sua conta</h2>
             <p class="muted" style="font-size:13px;margin-bottom:22px;">Entre com segurança usando o Face ID do iPhone ou sua conta Apple.</p>
-
             <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
               <button type="button" class="btn-faceid" onclick="startFaceId()">Entrar com Face ID</button>
-              <button type="button" class="btn-apple" onclick="navigateTo('summary');showToast('Conectado com Apple!');">
-                <span></span>
-                <span>Continuar com Apple</span>
-              </button>
-            </div>
-
-            <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0;">ou continue com e-mail</div>
-
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <input class="input" type="email" placeholder="Seu e-mail" />
-              <input class="input" type="password" placeholder="Sua senha" />
+              <button type="button" class="btn-apple" onclick="navigateTo('summary');showToast('Conectado com Apple!');"><span></span><span>Continuar com Apple</span></button>
             </div>
           </div>
-
           <button type="button" class="btn-primary" style="margin-top:20px;" onclick="navigateTo('summary')">Entrar e Ver Meu Plano</button>
         </div>`;
     }
 
-    // 4. PLANO
     function renderSummary() {
       const isEnd = state.radarMode === 'end';
-      const stats = isEnd
-        ? { CON: 88, FOC: 84, DIS: 92, FOR: 86, SAB: 82 }
-        : { CON: 42, FOC: 38, DIS: 45, FOR: 40, SAB: 36 };
+      const stats = isEnd ? { CON: 88, FOC: 84, DIS: 92, FOR: 86, SAB: 82 } : { CON: 42, FOC: 38, DIS: 45, FOR: 40, SAB: 36 };
       return `
         <div class="screen">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -1678,19 +1716,6 @@
             <h2 style="font-size:16px;font-weight:800;">Seu Plano</h2>
             <span class="badge-pill">${state.durationDays} dias</span>
           </div>
-
-          <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div class="label" style="margin-bottom:2px;">Início</div>
-              <div style="font-size:12px;font-weight:700;">17 de dez. de 2026</div>
-            </div>
-            <span class="purple-text" style="font-weight:900;">→</span>
-            <div style="text-align:right;">
-              <div class="label" style="margin-bottom:2px;">Término</div>
-              <div style="font-size:12px;font-weight:700;">${getEndDateString()}</div>
-            </div>
-          </div>
-
           <div class="card" style="margin-bottom:12px;">
             <div class="seg-toggle" style="margin-bottom:10px;">
               <button type="button" class="seg-btn ${!isEnd ? 'active' : ''}" onclick="state.radarMode='start';saveState();render();">Dia 1</button>
@@ -1698,19 +1723,15 @@
             </div>
             ${renderRadarSvg(isEnd)}
           </div>
-
-          <span class="label">Status do Desafiante</span>
           <div class="stats-grid" style="margin-bottom:16px;">
             ${Object.keys(stats).map(function(k) {
               return '<div class="stat-card ' + (isEnd ? 'boosted' : '') + '"><div class="stat-lbl">' + k + '</div><div class="stat-val">' + stats[k] + '</div></div>';
             }).join('')}
           </div>
-
           <button type="button" class="btn-primary" onclick="navigateTo('dashboard')">Ir para Minhas Metas</button>
         </div>`;
     }
 
-    // 5. METAS
     function toggleGoal(id) {
       const g = state.goals.find(function(item) { return item.id === id; });
       if (!g) return;
@@ -1807,11 +1828,12 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
             <div class="card" style="padding:10px 12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-                <span class="label" style="margin:0;">Nível ${lvl.level}</span>
-                <span class="muted" style="font-size:10px;font-weight:700;">${lvl.level >= 100 ? 'MÁX' : lvl.currentXp + '/' + lvl.neededXp}</span>
+                <span class="label" style="margin:0;">Nível ${lvl.level} ${(state.prestige || 0) > 0 ? '• P' + state.prestige + '/' + MAX_PRESTIGE : ''}</span>
+                <span class="muted" style="font-size:10px;font-weight:700;">${lvl.level >= 50 ? 'MÁX' : lvl.currentXp + '/' + lvl.neededXp}</span>
               </div>
               <div class="purple-text" style="font-size:18px;font-weight:900;">${state.totalXp} XP</div>
               <div class="progress-track" style="height:5px;margin-top:6px;"><div class="progress-fill" style="width:${lvl.pct}%;"></div></div>
+              ${lvl.canPrestige ? '<button type="button" class="btn-primary" style="margin-top:8px;padding:6px 8px;font-size:10px;" onclick="activatePrestige()">Entrar no Prestígio ' + ((state.prestige || 0) + 1) + '</button>' : ((state.prestige || 0) >= MAX_PRESTIGE && lvl.level >= 50 ? '<div style="margin-top:8px;font-size:10px;font-weight:800;color:#FCD34D;text-align:center;">★ Prestígio Máximo (' + MAX_PRESTIGE + '/' + MAX_PRESTIGE + ')</div>' : '')}
             </div>
             <div class="card" style="padding:10px 12px;">
               <div class="label" style="margin-bottom:2px;">Streak Atual</div>
