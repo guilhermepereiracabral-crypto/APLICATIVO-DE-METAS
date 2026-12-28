@@ -734,11 +734,20 @@
       position: relative;
     }
 
+    .avatar-btn-mini.has-frame {
+      border-color: transparent;
+      background: transparent;
+    }
+
     .avatar-btn-mini img.avatar-base-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 8px;
+    }
+
+    .avatar-btn-mini.has-frame img.avatar-base-img {
+      border-radius: 10px;
     }
 
     /* Moldura PNG de Prestígio sobreposta ao avatar */
@@ -1823,7 +1832,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" class="pill" style="padding:6px 10px;font-size:11px;" onclick="navigateTo('hero')">Herói</button>
-              <button type="button" class="avatar-btn-mini" onclick="navigateTo('avatar')" title="Gerenciar Avatar">
+              <button type="button" class="avatar-btn-mini ${(state.prestige || 0) > 0 ? 'has-frame' : ''}" onclick="navigateTo('avatar')" title="Gerenciar Avatar">
                 ${renderAvatarContent(char, 34)}
               </button>
             </div>
