@@ -1756,7 +1756,7 @@
       if (!input) return;
       const title = input.value.trim();
       if (!title) return;
-      state.goals.push({ id: Date.now(), title: title, category: 'Rotina', xp: 20, done: false });
+      state.goals.push({ id: Date.now(), title: title, category: 'Rotina', xp: 6000, done: false });
       input.value = '';
       saveState();
       render();
