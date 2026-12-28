@@ -603,17 +603,18 @@
       width: 44px;
       height: 44px;
       border-radius: 10px;
-      overflow: hidden;
+      overflow: visible;
       background: #0E0C16;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .preview-chip-img-wrap img {
+    .preview-chip-img-wrap img.avatar-base-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      border-radius: 10px;
       display: block;
     }
 
@@ -705,14 +706,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      overflow: visible;
       flex-shrink: 0;
     }
 
-    .avatar-thumb img {
+    .avatar-thumb img.avatar-base-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      border-radius: 16px;
       display: block;
     }
 
@@ -751,9 +753,11 @@
 
     .avatar-frame-overlay {
       position: absolute;
-      inset: -12%;
-      width: 124%;
-      height: 124%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 128%;
+      height: 128%;
       object-fit: contain;
       pointer-events: none;
       z-index: 3;
@@ -1248,7 +1252,7 @@
         customWeapons: [],
         history: [],
         goals: [
-          { id: 1, title: '10 flexões diárias', category: 'Corpo', xp: 10000, done: false },
+          { id: 1, title: '10 flexões diárias', category: 'Corpo', xp: 25, done: false },
           { id: 2, title: 'Tomar 3 litros de água', category: 'Combustível', xp: 30, done: false },
           { id: 3, title: 'Ler 10 páginas', category: 'Mente', xp: 20, done: false }
         ]
@@ -1503,9 +1507,9 @@
       return '<img class="avatar-frame-overlay" src="' + frameSrc + '" alt="Moldura Prestígio ' + p + '" onerror="this.style.display=\'none\';" />';
     }
 
-    function renderAvatarContent(char, size) {
+    function renderAvatarContent(char, size, hideFrame) {
       const src = char ? (char.imageDataUrl || char.img) : null;
-      const frameHtml = getPrestigeFrameHtml();
+      const frameHtml = hideFrame ? '' : getPrestigeFrameHtml();
       if (src) {
         const fb = makeFallbackSvgDataUri(char.name, char.color);
         return '<div class="avatar-frame-wrap">' +
@@ -1756,7 +1760,7 @@
       if (!input) return;
       const title = input.value.trim();
       if (!title) return;
-      state.goals.push({ id: Date.now(), title: title, category: 'Rotina', xp: 6000, done: false });
+      state.goals.push({ id: Date.now(), title: title, category: 'Rotina', xp: 20, done: false });
       input.value = '';
       saveState();
       render();
@@ -2173,7 +2177,7 @@
               return '<div class="avatar-card ' + (state.selectedAvatarId === c.id ? 'selected ' : '') + (locked ? 'locked' : '') + '" onclick="' + clickAction + '">' +
                 (locked ? '<span class="avatar-lock-badge">🔒 Nv ' + reqLvl + '</span>' : '<span class="avatar-lock-badge" style="border-color:rgba(16,185,129,0.45);color:#6EE7B7;">Nv ' + reqLvl + '</span>') +
                 (c.isPreset ? '' : '<button type="button" class="avatar-trash-btn" title="Excluir ' + escapeHtml(c.name) + '" onclick="requestDeleteAvatar(event, \'' + c.id + '\')">' + getTrashSvg() + '</button>') +
-                '<div class="avatar-thumb">' + renderAvatarContent(c, 64) + '</div>' +
+                '<div class="avatar-thumb">' + renderAvatarContent(c, 64, true) + '</div>' +
                 '<div style="font-size:11px;font-weight:800;line-height:1.2;">' + escapeHtml(c.name) + '</div>' +
                 '<div style="display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap;">' +
                   '<span class="' + getRarityClass(rarity) + '">' + escapeHtml(rarity) + '</span>' +
